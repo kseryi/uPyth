@@ -58,7 +58,7 @@
         return b;
     }
     // Ім'я для alt: квадратні дужки ламають Markdown-синтаксис
-    function safeAlt(s) { return String(s || '').replace(/[\[\]\n]/g, ''); }
+    function safeAlt(s) { return String(s || '').replace(/[[\]\n]/g, ''); }
 
     window.buildTheoryEditor = function (container, opts) {
         const L = opts.labels || {};
@@ -206,9 +206,9 @@
         // ----- панель інструментів -----
         bar.append(
             button(L.heading, () => prefixLine('## ')),
-            button(L.bold, () => wrapSelection('**', '**', 'текст')),
-            button(L.italic, () => wrapSelection('*', '*', 'текст')),
-            button(L.code, () => wrapSelection('`', '`', 'код')),
+            button(L.bold, () => wrapSelection('**', '**', t('te_placeholder_text'))),
+            button(L.italic, () => wrapSelection('*', '*', t('te_placeholder_text'))),
+            button(L.code, () => wrapSelection('`', '`', t('te_placeholder_code'))),
             button(L.list, () => prefixLine('- ')),
             button(L.image, () => showRow('image')),
             button(L.python, () => showRow('python')),

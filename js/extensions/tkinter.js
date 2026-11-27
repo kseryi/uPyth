@@ -3,7 +3,18 @@
 // =====================================================================
 // ⚠️ ВАЖЛИВА ТЕХНІЧНА ОСОБЛИВІСТЬ: виконання Python тут відбувається через
 // Skulpt, який НЕ підтримує Tkinter (справжні вікна ОС неможливо
-// відтворити всередині вкладки браузера). 
+// відтворити всередині вкладки браузера). Тому блоки нижче:
+//   1) генерують СПРАВЖНІЙ, коректний Python-код з tkinter (панель
+//      "2) Python Code") — скопіюйте його кнопкою "⬇ .py" і запустіть на
+//      комп'ютері (Thonny/IDLE/VS Code) — вікно з'явиться по-справжньому;
+//   2) під час "▶ Run" показують ПОПЕРЕДНІЙ ПЕРЕГЛЯД — чесно позначений
+//      як симуляція, а не справжнє виконання.
+//
+// АРХІТЕКТУРА КОДОГЕНЕРАЦІЇ (вимоги #1 і #9): кожен Python-оператор — це
+// ОКРЕМИЙ блок. Наприклад, кнопка — це СПОЧАТКУ "створити змінну = клас"
+// (tk_create_button: `btn = tk.Button(root, text=..., command=...)`), а
+// ОКРЕМИМ блоком — "показати" (tk_pack: `btn.pack(pady=...)`), так само,
+// як у "звичайному" tkinter-коді.
 
 registerExtension('tkinter', function (ctx) {
     const PY = ctx.PY;
@@ -42,10 +53,10 @@ registerExtension('tkinter', function (ctx) {
 
         // ===== Змінні tkinter (IntVar / StringVar) =====
         { type: "tk_create_intvar", message0: t('blk_tk_create_intvar'), args0: [{ type: "field_input", name: "VAR", text: "check_var" }], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "check_var = tk.IntVar()" },
-        { type: "tk_create_stringvar", message0: t('blk_tk_create_stringvar'), args0: [{ type: "field_input", name: "VAR", text: "radio_var" }, { type: "field_input", name: "DEFAULT", text: "Чоловіча" }], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "radio_var = tk.StringVar(value='...')" },
+        { type: "tk_create_stringvar", message0: t('blk_tk_create_stringvar'), args0: [{ type: "field_input", name: "VAR", text: "radio_var" }, { type: "field_input", name: "DEFAULT", text: t('tk_default_male') }], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "radio_var = tk.StringVar(value='...')" },
 
         // ===== messagebox =====
-        { type: "tk_messagebox_showinfo", message0: t('blk_tk_messagebox_showinfo'), args0: [{ type: "field_input", name: "TITLE", text: "Результат" }, { type: "input_value", name: "MESSAGE" }], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "messagebox.showinfo('...', ...)" },
+        { type: "tk_messagebox_showinfo", message0: t('blk_tk_messagebox_showinfo'), args0: [{ type: "field_input", name: "TITLE", text: t('tk_default_result') }, { type: "input_value", name: "MESSAGE" }], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "messagebox.showinfo('...', ...)" },
 
         // ===== Запуск =====
         { type: "tk_mainloop", message0: t('blk_tk_mainloop'), args0: [{ type: "field_input", name: "VAR", text: "root" }], previousStatement: null, nextStatement: null, colour: COLOUR_DARK, tooltip: t('blktip_tk_mainloop') }
@@ -136,7 +147,7 @@ registerExtension('tkinter', function (ctx) {
             this.appendDummyInput()
                 .appendField(t('blk_tk_checkbutton_prefix')).appendField(new Blockly.FieldTextInput('check_btn'), 'VAR')
                 .appendField(t('blk_tk_in')).appendField(new Blockly.FieldTextInput('root'), 'PARENT')
-                .appendField(t('blk_tk_text')).appendField(new Blockly.FieldTextInput('Отримувати новини'), 'TEXT')
+                .appendField(t('blk_tk_text')).appendField(new Blockly.FieldTextInput(t('tk_default_news')), 'TEXT')
                 .appendField(t('blk_tk_variable')).appendField(makeVarDropdown(['tk_create_intvar'], 'check_var'), 'VARIABLE');
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
@@ -149,9 +160,9 @@ registerExtension('tkinter', function (ctx) {
             this.appendDummyInput()
                 .appendField(t('blk_tk_radiobutton_prefix')).appendField(new Blockly.FieldTextInput('radio_1'), 'VAR')
                 .appendField(t('blk_tk_in')).appendField(new Blockly.FieldTextInput('root'), 'PARENT')
-                .appendField(t('blk_tk_text')).appendField(new Blockly.FieldTextInput('Чоловіча'), 'TEXT')
+                .appendField(t('blk_tk_text')).appendField(new Blockly.FieldTextInput(t('tk_default_male')), 'TEXT')
                 .appendField(t('blk_tk_variable')).appendField(makeVarDropdown(['tk_create_stringvar'], 'radio_var'), 'VARIABLE')
-                .appendField(t('blk_tk_value')).appendField(new Blockly.FieldTextInput('Чоловіча'), 'VALUE');
+                .appendField(t('blk_tk_value')).appendField(new Blockly.FieldTextInput(t('tk_default_male')), 'VALUE');
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
             this.setColour(COLOUR);
@@ -189,8 +200,8 @@ registerExtension('tkinter', function (ctx) {
     };
     } // кінець defineTkinterStaticBlocks()
     defineTkinterStaticBlocks();
-    window.UPY_BLOCK_REDEFINERS = window.UPY_BLOCK_REDEFINERS || [];
-    window.UPY_BLOCK_REDEFINERS.push(defineTkinterStaticBlocks);
+    
+    UpyHooks.on('blockRedefiner', defineTkinterStaticBlocks);
 
     // ---------- Генератори Python (справжній tkinter-код, 1 оператор = 1 блок) ----------
     PY['import_tkinter'] = () => 'import tkinter as tk\n';
@@ -247,7 +258,7 @@ registerExtension('tkinter', function (ctx) {
     // tkinter-вікна, яке Skulpt і так не підтримує) і викликаємо потрібну.
     async function runFunctionInPreview(funcName, ws) {
         if (typeof Sk === 'undefined') {
-            outf(`\n(симуляція) натиснуто → викликало б ${funcName}() (бібліотеку Skulpt не завантажено, показую лише повідомлення)`);
+            outf(`${tf('tk_sim_called', { funcName: funcName })}`);
             return;
         }
         let defsCode = '';
@@ -261,22 +272,22 @@ registerExtension('tkinter', function (ctx) {
             }
         });
         if (!new RegExp(`^def\\s+${funcName}\\s*\\(`, 'm').test(defsCode)) {
-            outf(`\n(симуляція) натиснуто → функцію "${funcName}()" не знайдено серед визначених "Define function" блоків — у справжньому Python це викликало б NameError.`);
+            outf(`${tf('tk_sim_not_found', { funcName: funcName })}`);
             return;
         }
         const snippet = defsCode + `\n${funcName}()\n`;
         outf(`\n▶ ${funcName}():`);
         try {
             Sk.configure({
-                output: outf, read: (typeof builtinRead === 'function' ? builtinRead : undefined), execLimit: 5000, yieldLimit: 100,
+                output: outf, read: (typeof builtinRead === 'function' ? builtinRead : undefined), execLimit: Infinity, yieldLimit: 100,
                 inputfunTakesPrompt: true,
                 inputfun: (typeof skulptInputFun === 'function' ? skulptInputFun : undefined),
             });
             await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, snippet, true));
         } catch (e) {
             const msg = e && e.toString ? e.toString() : String(e);
-            outf(`\n[Tkinter] Не вдалось виконати ${funcName}() у браузері: ${msg}` +
-                (/entry|messagebox|tk\.|\.get\(/.test(defsCode) ? '\n(Функція, схоже, звертається до tkinter-віджетів — це можна перевірити лише у справжньому Python.)' : ''));
+            outf(`${tf('tk_run_failed', { funcName: funcName, msg: msg })}` +
+                (/entry|messagebox|tk\.|\.get\(/.test(defsCode) ? t('tk_widget_hint') : ''));
         }
     }
     // Skulpt не вміє виконувати tkinter — тому замість спроби (яка завжди
@@ -290,7 +301,7 @@ registerExtension('tkinter', function (ctx) {
 
         const banner = document.createElement('div');
         banner.className = 'tk-preview-banner';
-        banner.textContent = '🔍 Попередній перегляд Tkinter-вікна (симуляція в браузері — щоб побачити СПРАВЖНЄ вікно, скопіюйте код кнопкою "⬇ .py" і запустіть на комп’ютері)';
+        banner.textContent = t('tk_preview_hint');
         area.appendChild(banner);
 
         const winFrame = document.createElement('div');
@@ -368,7 +379,7 @@ registerExtension('tkinter', function (ctx) {
         winFrame.style.minHeight = height + 'px';
     }
 
-    window.UPY_RUN_HANDLERS.push({
+    UpyHooks.on('runHandler', {
         test: code => /import\s+tkinter/.test(code),
         run: async (code, ws) => renderTkinterPreview(code, ws)
     });
@@ -416,7 +427,7 @@ registerExtension('tkinter', function (ctx) {
         return null;
     }
 
-    window.UPY_LINE_RECOGNIZERS.push(function (text, idx) {
+    UpyHooks.on('lineRecognizer', function (text, idx) {
         // БАГФІКС: рядки самих import'ів (без цього — вони не збігалися з
         // жодним патерном нижче і потрапляли у загальний "сирий" fallback-
         // блок, який виглядає й поводиться інакше, ніж звичайний блок
@@ -462,7 +473,7 @@ registerExtension('tkinter', function (ctx) {
     // print(entry1.get()) чи messagebox.showinfo("Результат", entry1.get())).
     // Реєструємось у НОВОМУ хуку window.UPY_EXPR_RECOGNIZERS (parseExpr()
     // у workspace.js) — дзеркально до LINE-хука вище.
-    window.UPY_EXPR_RECOGNIZERS.push(function (s) {
+    UpyHooks.on('exprRecognizer', function (s) {
         let m;
         if ((m = s.match(/^(\w+)\.get\(\)$/))) {
             // Немає надійного способу відрізнити tk_entry_get від
@@ -512,7 +523,7 @@ registerExtension('tkinter', function (ctx) {
     <block type="tk_var_get"></block>
     <block type="tk_pack"></block>
     <block type="tk_messagebox_showinfo">
-        <value name="MESSAGE"><shadow type="text"><field name="TEXT">Готово!</field></shadow></value>
+        <value name="MESSAGE"><shadow type="text"><field name="TEXT" data-i18n-default="tk_default_done">Done!</field></shadow></value>
     </block>
     <block type="tk_mainloop"></block>
 </category>`,

@@ -21,9 +21,9 @@
     const DEFAULT_WIDTH = 420;
     const MIN_WIDTH = 280;
 
-    let current = null;      // {id, nameKey|title, xmlKey, xmlText, model, custom?}
+    let current = null;
     let panel = null;
-    let titleEl, bodyEl, prevBtn, nextBtn, editBtn, closeBtn, handleEl;
+    let titleEl, bodyEl, prevBtn, nextBtn, editBtn, pdfBtn, closeBtn, handleEl;
     let renderToken = 0;     // відкидає застарілі відповіді (користувач уже перейшов далі)
     let editing = false;     // показувати редактор замість теорії
 
@@ -87,9 +87,10 @@
     // XML каталожного уроку: спершу кеш, потім lessons/<xmlKey>.xml
     async function getLessonXml(lesson) {
         if (lesson.xmlText) return lesson.xmlText;
-        if (!lesson.xmlKey) return null;
+        const url = lesson.path || (lesson.xmlKey ? 'lessons/' + lesson.xmlKey + '.xml' : null);
+        if (!url) return null;
         try {
-            const r = await fetch(`lessons/${lesson.xmlKey}.xml`);
+            const r = await fetch(url);
             if (!r.ok) return null;
             lesson.xmlText = await r.text();
             return lesson.xmlText;
@@ -123,6 +124,98 @@
         panel.style.top = (header ? Math.round(header.getBoundingClientRect().bottom) : 0) + 'px';
     }
 
+    // ---------- Архів уроку (ZIP): зберегти / відкрити ----------
+    function sanitizeLessonId(id) {
+        return String(id || 'lesson').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 64) || 'lesson';
+    }
+    function notify(key, kind) {
+        if (typeof setStatus === 'function') setStatus(label(key), kind || 'ready');
+    }
+    // Назва файлу — за назвою поточного уроку (поточна мова, відкат на uk/en); без уроку — "lesson"
+    function lessonFileBase() {
+        const name = current ? (pickTitle(current.model) || current.title || current.id) : '';
+        return window.LessonPdf && window.LessonPdf.safeFileBase ? window.LessonPdf.safeFileBase(name) : 'lesson';
+    }
+    function downloadBytes(bytes, name) {
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    // Зберігає поточний урок: блоки (без теорії), назви і теорію кожної мови
+    // Експорт теорії поточного уроку в PDF (поточна мова, відкат на uk/en)
+    async function exportLessonPdf() {
+        if (!current || !current.model || !window.LessonPdf) return;
+        const theory = current.model.theory || {};
+        const lang = (typeof currentLang === 'function' && currentLang()) || 'uk';
+        const entry = theory[lang] || theory.uk || theory.en;
+        const body = entry ? entry.body : '';
+        try {
+            const doc = await window.LessonPdf.buildLessonPdf(body);
+            doc.save(window.LessonPdf.fileNameFor(lessonFileBase()));
+        } catch (e) {
+            console.warn('Lesson PDF export failed:', e);
+            notify('lp_pdf_error', 'error');
+        }
+    }
+    function saveLessonZip() {
+        // Без відкритого уроку архів містить лише блоки (теорія порожня)
+        const model = current && current.model ? current.model : { titles: {}, theory: {} };
+        const dom = Blockly.Xml.workspaceToDom(workspace);
+        if (typeof window.augmentProjectDom === 'function') window.augmentProjectDom(dom);
+        Array.from(dom.getElementsByTagName('theory')).forEach(n => n.parentNode.removeChild(n));
+        const board = (window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU()) || 'pico';
+        if (window.addBoardToDom) window.addBoardToDom(dom);
+        const lessonXml = Blockly.Xml.domToPrettyText(dom);
+        const id = sanitizeLessonId(current && current.id);
+        try {
+            const bytes = window.LessonPackage.build({
+                id, titles: model.titles || {}, lessonXml, theory: model.theory || {}, board,
+            });
+            // Назва файлу — за назвою уроку
+            downloadBytes(bytes, lessonFileBase() + '.zip');
+        } catch (e) {
+            console.warn('Lesson ZIP save failed:', e);
+            notify('lp_zip_error', 'error');
+        }
+    }
+    // Відкриває архів: розпаковує, вставляє теорію в XML і відкриває як звичайний проєкт з уроком
+    async function openLessonZip(file) {
+        try {
+            const pkg = window.LessonPackage.read(new Uint8Array(await file.arrayBuffer()));
+            const doc = parseLessonXml(pkg.lessonXml);
+            if (!doc) throw new Error('lesson.xml is not valid XML');
+            // Плата з маніфесту — у XML, щоб завантаження вмикало її перед розбором
+            if (pkg.board && !doc.getElementsByTagName('board').length) {
+                const be = doc.createElementNS(doc.documentElement.namespaceURI, 'board');
+                be.setAttribute('id', pkg.board);
+                doc.documentElement.appendChild(be);
+            }
+            Array.from(doc.getElementsByTagName('theory')).forEach(n => n.parentNode.removeChild(n));
+            Object.keys(pkg.theory).forEach(lang => {
+                const th = doc.createElement('theory');
+                th.setAttribute('lang', lang);
+                th.setAttribute('format', 'md');
+                th.textContent = pkg.theory[lang].body;
+                doc.documentElement.appendChild(th);
+            });
+            const xml = new XMLSerializer().serializeToString(doc);
+            const xmlFile = new File([xml], pkg.id + '.xml', { type: 'text/xml' });
+            handleProjectFileUpload({ target: { files: [xmlFile] } });
+        } catch (e) {
+            console.warn('Lesson ZIP open failed:', e);
+            notify('lp_zip_error', 'error');
+        }
+    }
+
+    // Експорт для меню проєкту (ui.js)
+    window.saveLessonZip = saveLessonZip;
+    window.openLessonZip = openLessonZip;
+
     function build() {
         if (panel) return;
         panel = el('aside', 'lesson-panel');
@@ -136,11 +229,16 @@
         titleEl = el('h3', 'lp-title');
         editBtn = el('button', 'lp-btn lp-edit', '✏️');
         editBtn.addEventListener('click', () => editLessonTheory());
+    // Кнопка «Зберегти PDF»: маленький прямокутник зі стрілкою вниз; підказка при наведенні
+    pdfBtn = el('button', 'lp-btn lp-pdf');
+    pdfBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    pdfBtn.addEventListener('click', () => exportLessonPdf());
         nextBtn = el('button', 'lp-btn');
         nextBtn.addEventListener('click', () => navigate(1));
         closeBtn = el('button', 'lp-btn lp-close');
         closeBtn.addEventListener('click', closePanel);
-        head.append(prevBtn, titleEl, editBtn, nextBtn, closeBtn);
+        head.append(prevBtn, titleEl, editBtn, pdfBtn, nextBtn, closeBtn);
+
 
         bodyEl = el('div', 'lp-body');
         panel.append(handleEl, head, bodyEl);
@@ -157,6 +255,7 @@
         nextBtn.textContent = '›';
         nextBtn.title = label('lp_next');
         editBtn.title = label('lp_edit');
+    if (pdfBtn) { pdfBtn.title = label('lp_save_pdf'); pdfBtn.setAttribute('aria-label', label('lp_save_pdf')); }
         closeBtn.textContent = label('lp_close');
         handleEl.title = label('lp_resize');
     }
@@ -184,7 +283,7 @@
             (group.lessons || []).forEach(lesson => {
                 any = true;
                 const b = el('button', 'lp-picker-item');
-                b.textContent = label(lesson.nameKey);
+                b.textContent = window.lessonDisplayName ? window.lessonDisplayName(lesson) : label(lesson.nameKey);
                 const small = el('small');
                 small.textContent = label(lesson.descKey);
                 b.appendChild(small);
@@ -248,7 +347,9 @@
 
         const model = await ensureModel(current);
         if (token !== renderToken) return;   // відповідь застаріла
-        if (!current.nameKey) titleEl.textContent = pickTitle(model) || current.title || current.id;
+        // Назва з редагування (model.titles) має пріоритет над назвою з каталогу
+        const edited = pickTitle(model);
+        titleEl.textContent = edited || (current.nameKey ? label(current.nameKey) : (current.title || current.id));
         bodyEl.innerHTML = '';
 
         if (editing) { renderEditor(model); return; }
@@ -340,6 +441,14 @@
         editing = false;
         remember(current);
         openPanel();
+    };
+
+    // Новий проєкт: забути поточний урок і його теорію (без відкриття панелі)
+    window.resetLessonPanel = function resetLessonPanel() {
+        current = null;
+        editing = false;
+        try { localStorage.removeItem(LAST_KEY); } catch { /* ignore */ }
+        try { closePanel(); } catch { /* ignore */ }
     };
 
     // Викликається з restoreAutoSavedWorkspace() після збою браузера.

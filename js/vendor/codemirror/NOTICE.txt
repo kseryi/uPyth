@@ -1,0 +1,3 @@
+CodeMirror 6 (codemirror, @codemirror/view, @codemirror/state, @codemirror/lang-html, @codemirror/theme-one-dark) — MIT License.
+Збірка: js/vendor/codemirror/cm-bundle.js (esbuild, IIFE, window.CM).
+Текст ліцензії: LICENSE.codemirror.txt

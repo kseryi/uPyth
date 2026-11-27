@@ -43,22 +43,68 @@
 //      description/descriptionEn, script (шлях до файлу), detect
 //      (функція, що за типом блоку визначає "цей блок — з мого модуля").
 
+// Взаємовиключні MCU-плати: одна вибрана одночасно
+const MCU_MODULES = ['pico', 'esp32', 'esp8266', 'esp01'];
+// Поточна MCU-плата (вибрана плитка) або null — для розпізнавачів, що мають працювати лише під свою плату
+window.UPY_CURRENT_MCU = () => MCU_MODULES.find(id => window.UPY_EXTENSIONS_ENABLED && window.UPY_EXTENSIONS_ENABLED[id]) || null;
+
+// Імпорт модуля → бібліотека каталогу (для автоматичного вмикання при вставці коду)
+const IMPORT_LIBRARY_MAP = { ssd1306: 'ssd1306', dht: 'dht', hcsr04: 'hcsr04', servo: 'servo', neopixel: 'neopixel', machine_i2c_lcd: 'lcd1602', lcd_api: 'lcd1602', webserver: 'webserver', onewire: 'ds18b20', ds18x20: 'ds18b20' };
+function librariesFromImports(code) {
+    const ids = new Set();
+    for (const m of String(code || '').matchAll(/^\s*import\s+([\w., ]+)/gm)) {
+        m[1].split(',').forEach(n => { const k = n.trim().split(/\s+as\s+/)[0]; if (IMPORT_LIBRARY_MAP[k]) ids.add(IMPORT_LIBRARY_MAP[k]); });
+    }
+    for (const m of String(code || '').matchAll(/^\s*from\s+([\w.]+)\s+import\s+([\w ,]+)/gm)) {
+        if (m[1] === 'machine' && /I2C/.test(m[2])) ids.add('i2c');
+        if (IMPORT_LIBRARY_MAP[m[1]]) ids.add(IMPORT_LIBRARY_MAP[m[1]]);
+    }
+    return Array.from(ids);
+}
+// Стандарт — Raspberry Pi Pico, якщо плата ще не вибрана; бібліотеки — лише ті, що підтримують вибрану плату
+// Спливаюче повідомлення (зникає самостійно), щоб користувач звернув увагу на код
+const BOARD_LABELS = { pico: 'Raspberry Pi Pico', esp32: 'ESP32', esp8266: 'ESP8266 (NodeMCU)', esp01: 'ESP-01' };
+function showCodeToast(message) {
+    const old = document.getElementById('codeToast');
+    if (old) old.remove();
+    const toast = document.createElement('div');
+    toast.id = 'codeToast';
+    toast.className = 'code-toast';
+    toast.setAttribute('role', 'alert');
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 8000);
+}
+window.ensureLibrariesForCode = async function ensureLibrariesForCode(code) {
+    const wanted = librariesFromImports(code);
+    if (wanted.length === 0) return;
+    let board = MCU_MODULES.find(id => window.UPY_EXTENSIONS_ENABLED[id]);
+    if (!board) { if (window.enableModule) await window.enableModule('pico'); board = 'pico'; }
+    if (typeof window.selectLibrariesForCode !== 'function') return;
+    // Бібліотеки, яких немає для вибраної плати: повідомляємо, а не мовчимо
+    const boardsOf = id => (typeof window.libraryBoards === 'function' ? window.libraryBoards(id) : []);
+    const unsupported = wanted.filter(id => boardsOf(id).length > 0 && boardsOf(id).indexOf(board) === -1);
+    await window.selectLibrariesForCode(wanted, board);
+    if (unsupported.length) {
+        showCodeToast(tf('lib_unsupported_for_board', {
+            lib: unsupported.join(', '),
+            board: BOARD_LABELS[board] || board,
+        }));
+    }
+};
+
 const MODULE_CATALOG = [
     {
         id: 'turtle',
-        name: 'Черепашка (Turtle)',
-        nameEn: 'Turtle graphics',
-        description: 'Рух, перо і фігури черепашки (модуль turtle)',
-        descriptionEn: 'Turtle movement, pen and shape blocks (turtle module)',
+        nameKey: 'mod_turtle_name',
+        descKey: 'mod_turtle_desc',
         icon: 'assets/icons/turtle.svg',
         detect: type => type === 'import_turtle' || type === 'create_turtle' || type === 'set_speed' || type === 'turtle_shape' || (typeof type === 'string' && type.indexOf('t_') === 0)
     },
     {
         id: 'tkinter',
-        name: 'Tkinter (вікна)',
-        nameEn: 'Tkinter (windows)',
-        description: 'Блоки для створення програм з вікнами (Tkinter)',
-        descriptionEn: 'Blocks for building windowed programs (Tkinter)',
+        nameKey: 'mod_tkinter_name',
+        descKey: 'mod_tkinter_desc',
         icon: 'assets/icons/tkinter.svg',
         script: 'js/extensions/tkinter.js',
         detect: type => typeof type === 'string' && (type.indexOf('tk_') === 0 || type === 'import_tkinter' || type === 'import_tkinter_messagebox')
@@ -67,35 +113,73 @@ const MODULE_CATALOG = [
         id: 'pico',
         name: 'Raspberry Pi Pico',
         nameEn: 'Raspberry Pi Pico',
-        description: 'GPIO-блоки для Raspberry Pi Pico + завантаження коду на пристрій через USB',
-        descriptionEn: 'GPIO blocks for Raspberry Pi Pico + upload code to the device over USB',
-        icon: 'assets/icons/mcu.svg',
+        descKey: 'mod_pico_desc',
+        icon: 'assets/icons/board_rpi_pico.svg', iconWide: true,
         script: 'js/extensions/pico.js',
         detect: type => typeof type === 'string' && (type.indexOf('pico_') === 0 || type === 'import_machine' || type === 'import_time')
-    }
+    },
+    {
+        id: 'esp32',
+        name: 'ESP32',
+        nameEn: 'ESP32',
+        descKey: 'mod_esp32_desc',
+        icon: 'assets/icons/board_esp32.svg', iconWide: true,
+        script: 'js/extensions/esp32.js',
+        detect: type => typeof type === 'string' && type.indexOf('esp32_') === 0
+    },
+    {
+        id: 'esp8266',
+        name: 'ESP8266 (NodeMCU)',
+        nameEn: 'ESP8266 (NodeMCU)',
+        descKey: 'mod_esp8266_desc',
+        icon: 'assets/icons/board_esp8266.svg', iconWide: true,
+        script: 'js/extensions/esp8266.js',
+        devBadge: true,
+        detect: type => typeof type === 'string' && type.indexOf('esp8266_') === 0
+    },
+    {
+        id: 'esp01',
+        name: 'ESP-01',
+        nameEn: 'ESP-01',
+        descKey: 'mod_esp01_desc',
+        icon: 'assets/icons/board_esp01s.svg', iconWide: true,
+        script: 'js/extensions/esp01.js',
+        devBadge: true,
+        detect: type => typeof type === 'string' && type.indexOf('esp01_') === 0
+    },
     // ← сюди додавайте нові модулі
+    {
+        id: 'pico_motor',
+        nameKey: 'mod_motor_name',
+        descKey: 'mod_motor_desc',
+        icon: 'assets/icons/mcu.svg',
+        script: 'js/extensions/pico-motor.js',
+        requires: 'pico',
+        libraryId: 'waveshareMD',   // керується з вікна «📚 Бібліотеки для мікроконтролера»
+        detect: type => type === 'import_waveshare_md' || (typeof type === 'string' && type.indexOf('motor_') === 0)
+    },
 ];
 
 window.UPY_MODULES = window.UPY_MODULES || {};             // id -> дескриптор (див. вище)
 window.UPY_EXTENSIONS_LOADED = window.UPY_EXTENSIONS_LOADED || {}; // id -> true, коли скрипт вже підвантажено
 window.UPY_EXTENSIONS_ENABLED = window.UPY_EXTENSIONS_ENABLED || {}; // id -> true, коли модуль увімкнено (категорії видно)
-window.UPY_RUN_HANDLERS = window.UPY_RUN_HANDLERS || []; // спец. обробники виконання (напр. прев'ю вікна Tkinter замість Skulpt)
+ // спец. обробники виконання (напр. прев'ю вікна Tkinter замість Skulpt)
 window.UPY_PANEL_PROVIDERS = window.UPY_PANEL_PROVIDERS || {}; // id -> { mount(container) } — адаптація 3-ї панелі
-window.UPY_LINE_RECOGNIZERS = window.UPY_LINE_RECOGNIZERS || []; // (text, idx, indent, lines) => {xml|xmls, nextIdx}|null
+ // (text, idx, indent, lines) => {xml|xmls, nextIdx}|null
 // FIX (round-trip bug): дзеркальний хук для ВИРАЗІВ (parseExpr у
 // workspace.js) — раніше розширення могли розпізнавати назад лише цілі
 // ІНСТРУКЦІЇ (через UPY_LINE_RECOGNIZERS вище), але не значення
 // (напр. entry1.get() усередині print(...)). (exprStr) => xmlString|null
-window.UPY_EXPR_RECOGNIZERS = window.UPY_EXPR_RECOGNIZERS || [];
+
 // ↑ дозволяє розширенням (tkinter.js, pico.js, ...) розпізнавати "свої"
 // рядки Python (напр. "root = tk.Tk()") у панелі коду й перетворювати їх
 // на СПЕЦІАЛЬНІ блоки — замість того, щоб усе падало в загальний
 // "set X to [сирий вираз]" (генерична категорія "Змінні"), що раніше
 // призводило до конфліктів і навіть до розбитого коду при поверненні
 // назад (див. CHANGELOG.md).
-window.UPY_MODAL_EXTRA_SECTIONS = window.UPY_MODAL_EXTRA_SECTIONS || [];
+
 // ↑ дозволяє розширенням додати ВЛАСНИЙ розділ у ВЕЛИКЕ модальне вікно
-// "Модулі" (напр. pico.js додає сюди розділ "Бібліотеки для
+// t('modules_title') (напр. pico.js додає сюди розділ "Бібліотеки для
 // мікроконтролера" — видимий лише коли сам модуль Pico увімкнено).
 // Кожен запис: { test: () => bool, render: (containerEl) => void }.
 // test() перевіряється щоразу, коли модальне вікно (пере)малювується.
@@ -169,26 +253,39 @@ function updateToolboxNow() {
 // (порожня зона для Turtle/Tkinter-прев'ю, які самі малюють себе під час
 // "▶ Run").
 window.updateActivePanel = function updateActivePanel() {
-    const area = document.getElementById('turtle-area');
+    // Панель модуля (Pico) — окрема область #picoArea, не вікно черепашки:
+    // її можна сховати разом із фото плати, а консоль лишається видимою.
+    const area = document.getElementById('picoArea');
     if (!area) return;
     const activeId = Object.keys(window.UPY_PANEL_PROVIDERS)[0];
     if (activeId) {
         window.__activePanelId = activeId;
+        area.hidden = false;
         window.UPY_PANEL_PROVIDERS[activeId].mount(area);
     } else if (window.__activePanelId) {
         window.__activePanelId = null;
         area.innerHTML = '';
+        area.hidden = true;
+    } else {
+        area.hidden = true;
     }
+    if (typeof window.refreshCanvasWindowVisibility === 'function') window.refreshCanvasWindowVisibility();
 };
 
+// Скрипт розширення завантажується один раз: повторні виклики отримують той самий Promise.
+// Без цього кожне монтування панелі заново виконувало б файл (і дублювало його секції).
+window.UPY_SCRIPT_PROMISES = window.UPY_SCRIPT_PROMISES || {};
 function loadExtensionScript(src) {
-    return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error('Не вдалось завантажити ' + src));
-        document.head.appendChild(s);
-    });
+    if (!window.UPY_SCRIPT_PROMISES[src]) {
+        window.UPY_SCRIPT_PROMISES[src] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => resolve();
+            s.onerror = () => { delete window.UPY_SCRIPT_PROMISES[src]; reject(new Error(tf('ext_load_failed', { src: src }))); };
+            document.head.appendChild(s);
+        });
+    }
+    return window.UPY_SCRIPT_PROMISES[src];
 }
 
 // Розширення (js/extensions/tkinter.js, pico.js, ...) викликає це один раз
@@ -199,8 +296,8 @@ window.registerExtension = function (id, initFn) {
     const descriptor = initFn({
         PY: window.PY, valueToCode, statementToCode, toIdentifier, indentBlock,
         leaf, leafWithValue, parseExpr, escapeXml,
-        registerLineRecognizer: fn => window.UPY_LINE_RECOGNIZERS.push(fn),
-        registerExprRecognizer: fn => window.UPY_EXPR_RECOGNIZERS.push(fn), // FIX: див. коментар біля window.UPY_EXPR_RECOGNIZERS вище
+        registerLineRecognizer: fn => UpyHooks.on('lineRecognizer', fn),
+        registerExprRecognizer: fn => UpyHooks.on('exprRecognizer', fn), // FIX: див. коментар про список розпізнавачів виразів вище
         t: (typeof t === 'function' ? t : (k => k))
     });
     window.registerModule(id, descriptor);
@@ -224,7 +321,7 @@ function applyModuleUI(id, enabled) {
     if (enabled) {
         (mod.categoryIds || []).forEach(catId => restoreCategoryToToolbox(catId));
         if (mod.categoryXml) {
-            let el = document.querySelector(`#toolbox category[data-cat-id="${id}"]`);
+            const el = document.querySelector(`#toolbox category[data-cat-id="${id}"]`);
             if (!el) {
                 // БАГФІКС: якщо цю категорію вже вимикали раніше (і вона
                 // лежить відкріпленою в HIDDEN_CATEGORIES), ПОВЕРТАЄМО саме
@@ -254,14 +351,21 @@ function applyModuleUI(id, enabled) {
         delete window.UPY_PANEL_PROVIDERS[id];
     }
     window.UPY_EXTENSIONS_ENABLED[id] = enabled;
+    // Кнопка XY видима лише коли підключено модуль Turtle
+    if (typeof window.updateAxesButtonVisibility === 'function') window.updateAxesButtonVisibility();
+    if (typeof window.updateWifiButtonVisibility === 'function') window.updateWifiButtonVisibility();
+    // Вікно черепашки/tkinter — лише коли підключено відповідний модуль
+    if (typeof window.refreshCanvasWindowVisibility === 'function') window.refreshCanvasWindowVisibility();
+    // Категорії бібліотек МК — лише для активної плати
+    if (typeof window.syncLibraryCategories === 'function') window.syncLibraryCategories();
 }
 
 const EXT_STORAGE_KEY = 'uPy.enabledExtensions';
 function getEnabledExtensionIds() {
-    try { return JSON.parse(localStorage.getItem(EXT_STORAGE_KEY) || '[]'); } catch (e) { return []; }
+    try { return JSON.parse(localStorage.getItem(EXT_STORAGE_KEY) || '[]'); } catch { return []; }
 }
 function saveEnabledExtensionIds(ids) {
-    try { localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(ids)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(ids)); } catch { /* ignore */ }
 }
 
 // Головна функція для увімкнення/вимкнення модуля. Довантажує скрипт
@@ -270,9 +374,25 @@ function saveEnabledExtensionIds(ids) {
 window.enableModule = async function enableModule(id, opts) {
     opts = opts || {};
     const cat = MODULE_CATALOG.find(m => m.id === id);
+    // Модуль з requires спершу вмикає свою залежність (наприклад, мотори — Pico)
+    if (cat && cat.requires && !window.UPY_EXTENSIONS_ENABLED[cat.requires]) {
+        await window.enableModule(cat.requires, opts);
+    }
+    // Мікроконтролери (Pico, ESP32) — один одночасно: увімкнення одного вимикає інший
+    if (MCU_MODULES.includes(id)) {
+        MCU_MODULES.filter(other => other !== id && window.UPY_EXTENSIONS_ENABLED[other])
+            .forEach(other => window.disableModule(other, opts));
+    }
     window.UPY_EXTENSIONS_ENABLED[id] = true; // до довантаження — щоб registerModule одразу застосував UI
+    if (typeof window.syncLibraryCategories === 'function') window.syncLibraryCategories();
     if (cat && cat.script && !window.UPY_EXTENSIONS_LOADED[id]) {
         await loadExtensionScript(cat.script); // сам файл викличе registerExtension → registerModule → applyModuleUI
+        // Секція бібліотек (modalSection) живе в pico.js: платам ESP потрібно дочекатися його завантаження,
+        // інакше вікно «Модулі» перемальовується без бібліотек, доки плату не вимкнути й не ввімкнути знову
+        if (MCU_MODULES.includes(id)) {
+            await loadExtensionScript('js/extensions/pico.js').catch(() => {});
+            if (typeof window.syncLibraryCategories === 'function') window.syncLibraryCategories();
+        }
     } else if (window.UPY_MODULES[id]) {
         applyModuleUI(id, true);
     }
@@ -282,9 +402,13 @@ window.enableModule = async function enableModule(id, opts) {
         const ids = getEnabledExtensionIds();
         if (!ids.includes(id)) { ids.push(id); saveEnabledExtensionIds(ids); }
     }
+    // Зміна MCU-плати після запуску — повторний розбір коду з панелі під нову плату (блоки перефарбовуються)
+    if (MCU_MODULES.indexOf(id) !== -1 && window.UPY_STARTUP_DONE && !window.UPY_SUPPRESS_REPARSE && typeof window.reparseCode === 'function') window.reparseCode();
 };
 window.disableModule = function disableModule(id, opts) {
     opts = opts || {};
+    MODULE_CATALOG.filter(c => c.requires === id && window.UPY_EXTENSIONS_ENABLED[c.id])
+        .forEach(c => window.disableModule(c.id, opts));
     applyModuleUI(id, false);
     updateToolboxNow();
     window.updateActivePanel();
@@ -308,9 +432,13 @@ function extractBlockTypesFromXml(xmlText) {
 }
 window.ensureModulesForXmlText = async function ensureModulesForXmlText(xmlText) {
     const types = Array.from(extractBlockTypesFromXml(xmlText || ''));
+    // Якщо вже вибрана MCU-плата (взаємовиключні плати), інші MCU не вмикаємо: код ESP-01 не має перемикати на Pico
+    const mcuChosen = MCU_MODULES.some(id => window.UPY_EXTENSIONS_ENABLED[id]);
     for (const cat of MODULE_CATALOG) {
         if (window.UPY_EXTENSIONS_ENABLED[cat.id]) continue;
-        if (types.some(ty => cat.detect(ty))) {
+        if (mcuChosen && MCU_MODULES.indexOf(cat.id) !== -1) continue;
+        // Запис каталогу без detect (наприклад, модуль без автовизначення) просто пропускаємо
+        if (typeof cat.detect === 'function' && types.some(ty => cat.detect(ty))) {
             await window.enableModule(cat.id);
         }
     }
@@ -332,7 +460,7 @@ function buildExtensionsPopover() {
     const header = document.createElement('div');
     header.className = 'big-modal-header';
     const title = document.createElement('h3');
-    title.textContent = currentLang() === 'en' ? 'Modules' : 'Модулі';
+    title.textContent = t('modules_title');
     const closeBtn = document.createElement('button');
     closeBtn.className = 'big-modal-close';
     closeBtn.textContent = '✕';
@@ -347,6 +475,11 @@ function buildExtensionsPopover() {
 
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display = 'none'; });
 
+    // Зміна мови: заголовок і, якщо вікно відкрите, його вміст перебудовуються
+    window.registerI18nRefresh('modules-modal', () => {
+        title.textContent = t('modules_title');
+        if (overlay.style.display !== 'none') rebuildBody();
+    });
     function rebuildBody() {
         body.innerHTML = '';
 
@@ -355,6 +488,10 @@ function buildExtensionsPopover() {
         body.appendChild(grid);
 
         MODULE_CATALOG.forEach(cat => {
+            // Модулі, якими керує бібліотека, у переліку модулів не показуємо
+            if (cat.libraryId) return;
+            // Плитка модуля з requires видима тільки коли його залежність увімкнена
+            if (cat.requires && !window.UPY_EXTENSIONS_ENABLED[cat.requires]) return;
             const tile = document.createElement('label');
             tile.className = 'tile-card';
             if (window.UPY_EXTENSIONS_ENABLED[cat.id]) tile.classList.add('tile-active');
@@ -380,21 +517,27 @@ function buildExtensionsPopover() {
 
             if (cat.icon) {
                 const icon = document.createElement('img');
-                icon.className = 'tile-icon';
+                icon.className = 'tile-icon' + (cat.iconWide ? ' tile-icon-board' : '');
                 icon.src = cat.icon;
-                icon.width = 48; icon.height = 48;
+                icon.width = cat.iconWide ? 84 : 48; icon.height = 48;
                 icon.alt = '';
                 tile.appendChild(icon);
             }
 
             const nameEl = document.createElement('div');
             nameEl.className = 'tile-name';
-            nameEl.textContent = currentLang() === 'en' ? cat.nameEn : cat.name;
+            nameEl.textContent = cat.nameKey ? t(cat.nameKey) : (currentLang() === 'en' ? cat.nameEn : cat.name);
             const descEl = document.createElement('div');
             descEl.className = 'tile-desc';
-            descEl.textContent = currentLang() === 'en' ? cat.descriptionEn : cat.description;
+            descEl.textContent = cat.descKey ? t(cat.descKey) : (currentLang() === 'en' ? cat.descriptionEn : cat.description);
             tile.appendChild(nameEl);
             tile.appendChild(descEl);
+            if (cat.devBadge) {
+                const badge = document.createElement('span');
+                badge.className = 'tile-dev-badge';
+                badge.textContent = t('mod_dev_badge');
+                tile.appendChild(badge);
+            }
 
             grid.appendChild(tile);
         });
@@ -402,14 +545,14 @@ function buildExtensionsPopover() {
         // Додаткові секції від розширень (напр. "Бібліотеки для
         // мікроконтролера" від pico.js) — показуються лише коли їхня
         // умова виконана (напр. модуль Pico увімкнено).
-        window.UPY_MODAL_EXTRA_SECTIONS.forEach(section => {
+        UpyHooks.list('modalSection').forEach(section => {
             try {
                 if (section.test && !section.test()) return;
                 const sectionEl = document.createElement('div');
                 sectionEl.className = 'big-modal-extra-section';
                 body.appendChild(sectionEl);
                 section.render(sectionEl, rebuildBody);
-            } catch (e) { console.error('Помилка рендеру додаткової секції модального вікна:', e); }
+            } catch (e) { console.error('Failed to render an extra section of the modal window:', e); }
         });
     }
     rebuildBody();
@@ -449,7 +592,7 @@ function initExtensionsUI() {
     }
     // app.js вже призначає власний window.onLanguageChanged (оновлює назви
     // категорій toolbox) — тут ОБГОРТАЄМО його (не перезаписуємо), щоб і
-    // модальне вікно "Модулі" теж перемальовувалось іншою мовою.
+    // модальне вікно t('modules_title') теж перемальовувалось іншою мовою.
     const previousOnLanguageChanged = window.onLanguageChanged;
     window.onLanguageChanged = function (code) {
         if (typeof previousOnLanguageChanged === 'function') previousOnLanguageChanged(code);
@@ -476,11 +619,16 @@ function initExtensionsUI() {
     const savedIds = getEnabledExtensionIds();
     const enablePromises = savedIds
         .filter(id => MODULE_CATALOG.some(m => m.id === id))
-        .map(id => window.enableModule(id, { persist: false }).catch(err => console.warn('Не вдалось автоввімкнути модуль', id, err)));
+        .map(id => window.enableModule(id, { persist: false }).catch(err => console.warn('Failed to auto-enable module', id, err)));
     // Прапорці у попапі будувались ДО того, як ці модулі встигли
     // увімкнутись (асинхронно) — перемальовуємо попап, коли всі готові,
     // щоб чекбокси показували правильний стан одразу при першому відкритті.
     if (enablePromises.length) Promise.all(enablePromises).then(rebuildPopover);
+    // Страховка: після відновлення всіх збережених модулів синхронізуємо категорії бібліотек і кнопку Wi-Fi
+    Promise.all(enablePromises).then(() => {
+        if (typeof window.syncLibraryCategories === 'function') window.syncLibraryCategories();
+        if (typeof window.updateWifiButtonVisibility === 'function') window.updateWifiButtonVisibility();
+    });
 }
 
 document.addEventListener('DOMContentLoaded', initExtensionsUI);

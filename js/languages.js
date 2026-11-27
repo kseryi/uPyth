@@ -61,6 +61,10 @@ function applyTranslations() {
     document.querySelectorAll('[data-i18n-title]').forEach(el => {
         el.title = t(el.getAttribute('data-i18n-title'));
     });
+    // data-i18n-default — текст за замовчуванням у блоках тулбоксу (XML поля)
+    document.querySelectorAll('[data-i18n-default]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n-default'));
+    });
     // data-i18n-html — для випадків, де в тексті є HTML-розмітка
     // (напр. <b>...</b>). Використовується лише для нашого ВЛАСНОГО
     // статичного контенту (не введеного користувачем), тому безпечно.
@@ -77,14 +81,31 @@ function applyTranslations() {
 // інтерфейсу, і сповіщає app.js (через window.onLanguageChanged), щоб
 // той оновив локалізовані частини, які не є простими DOM-елементами
 // (наприклад, назви категорій toolbox).
+// === I18N_REFRESH BEGIN ===
+// Реєстр функцій, які перебудовують ДИНАМІЧНІ частини інтерфейсу (панелі, модальні вікна),
+// тексти яких будуються через t() у момент створення. data-i18n-елементи оновлюються самі,
+// а ці функції викликаються після зміни мови. Ключ — унікальний ідентифікатор компонента:
+// повторна реєстрація того самого ключа замінює попередню функцію.
+window.UPY_I18N_REFRESH = window.UPY_I18N_REFRESH || new Map();
+window.registerI18nRefresh = function registerI18nRefresh(key, fn) {
+    window.UPY_I18N_REFRESH.set(key, fn);
+};
+function runI18nRefresh() {
+    window.UPY_I18N_REFRESH.forEach((fn, key) => {
+        try { fn(); } catch (e) { console.error('i18n refresh failed for ' + key + ':', e); }
+    });
+}
+// === I18N_REFRESH END ===
+
 function setLanguage(code) {
     if (!window.UPY_LOCALES[code]) {
-        console.warn('Мову не зареєстровано:', code);
+        console.warn('Language is not registered:', code);
         return;
     }
     window.__currentLang = code;
     i18nSaveLanguage(code);
     applyTranslations();
+    runI18nRefresh();
     if (typeof window.onLanguageChanged === 'function') {
         window.onLanguageChanged(code);
     }
@@ -113,3 +134,8 @@ function initLanguageSwitcher() {
 }
 
 document.addEventListener('DOMContentLoaded', initLanguageSwitcher);
+
+// tf(key, vars) — переклад з підстановкою змінних: {name} → vars.name
+window.tf = function tf(key, vars) {
+    return t(key).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+};
