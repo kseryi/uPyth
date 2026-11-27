@@ -1,0 +1,12 @@
+{
+  "id": "turtle-snowman",
+  "titles": {
+    "uk": "Сніговик",
+    "en": "A snowman"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Три кола з однаковою заливкою в циклі.",
+    "en": "Three circles with the same fill, drawn in a loop."
+  }
+}

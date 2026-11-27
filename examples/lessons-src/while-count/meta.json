@@ -1,0 +1,12 @@
+{
+  "id": "while-count",
+  "category": "python_basics",
+  "titles": {
+    "uk": "Цикл while",
+    "en": "The while loop"
+  },
+  "description": {
+    "uk": "Цикл while повторює дію, поки умова істинна.",
+    "en": "The while loop repeats while the condition is true."
+  }
+}

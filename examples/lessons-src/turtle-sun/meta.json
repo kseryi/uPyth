@@ -1,0 +1,12 @@
+{
+  "id": "turtle-sun",
+  "titles": {
+    "uk": "Сонце з променями",
+    "en": "A sun with rays"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Заливка кола і промені навколо нього.",
+    "en": "A filled circle with rays around it."
+  }
+}

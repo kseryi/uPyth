@@ -1,0 +1,12 @@
+{
+  "id": "turtle-row-of-squares",
+  "titles": {
+    "uk": "Ряд квадратів",
+    "en": "A row of squares"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Функція і переміщення з піднятим олівцем.",
+    "en": "A function plus moving with the pen up."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "turtle-star",
+  "titles": {
+    "uk": "П'ятикутна зірка",
+    "en": "A five-pointed star"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Поворот 144° замикає зірку за п'ять кроків.",
+    "en": "A 144° turn closes the star in five steps."
+  }
+}

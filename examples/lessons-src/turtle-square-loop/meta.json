@@ -1,0 +1,12 @@
+{
+  "id": "turtle-square-loop",
+  "titles": {
+    "uk": "Квадрат у циклі",
+    "en": "A square with a loop"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Чотири однакові кроки замінює цикл.",
+    "en": "A loop replaces four identical steps."
+  }
+}
