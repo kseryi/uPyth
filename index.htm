@@ -4,17 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title data-i18n="page_title">uPyth</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo_turtle.svg">
   <link rel="stylesheet" href="style.css" />
 
   <!-- Blockly (генератор Python — власний, у app.js; CDN python.min.js
        прибрано: у Blockly 12.x/CDN він або відсутній/недоступний, або
        непередбачувано конфліктує з власними генераторами блоків) -->
   <script src="js/blockly.min.js"></script>
+<script src="js/fonts/liberation-sans.js"></script>
+<script src="src/core/hooks.js"></script>
 
   <!-- Мультимовність: languages.js — реєстр мов і логіка перемикання,
        js/locales/*.js — окремі файли перекладу (по одному на мову).
        Порядок важливий: languages.js ПЕРШИЙ (реєструє registerLanguage),
        локалізації — після нього, app.js — останнім. -->
+  <script src="js/version.js"></script>
+  <script src="js/locales/whatsnew.js"></script>
   <script src="js/languages.js"></script>
   <script src="js/locales/uk.js"></script>
   <script src="js/locales/en.js"></script>
@@ -25,11 +30,24 @@
        модулі підключені). Конкретні розширення (tkinter.js, pico.js)
        завантажуються ДИНАМІЧНО лише коли користувач їх вмикає, або коли
        вони автоматично виявлені у завантаженому .xml/коді. -->
-  <script src="js/extensions.js"></script>
+  <script src="js/extensions/pico-catalog.js"></script>
+<script src="js/extensions/pico-serial.js"></script>
+<script src="js/extensions/pico-library-blocks.js"></script>
+<script src="js/extensions/pico-uf2.js"></script>
+<script src="js/extensions/pico-board-panel.js"></script>
+<script src="js/extensions.js"></script>
+  <script src="lessons/catalog.js"></script>
   <script src="js/lessons.js"></script>
+  <script src="js/extensions/esp32-utils.js"></script>
+  <script src="js/extensions/machine-import.js"></script>
   <script src="js/theory-markdown.js"></script>
   <script src="js/theory-editor.js"></script>
-  <script src="js/lesson-panel.js"></script>
+  <script src="js/zip-lite.js"></script>
+<script src="js/lesson-package.js"></script>
+<script src="js/vendor/jspdf/jspdf.umd.min.js"></script>
+<script src="js/fonts/liberation-pdf.js"></script>
+<script src="js/lesson-pdf.js"></script>
+<script src="js/lesson-panel.js"></script>
 
   <!-- Skulpt (виконання "голого" Python + Turtle у браузері).
        Vendored локально (js/vendor/skulpt/, версія 1.2.0, точна та сама,
@@ -43,8 +61,9 @@
 </head>
 <body>
 <header>
-  <button id="menuBtn" class="hamburger-btn" title="Меню" data-i18n-title="title_menu">☰</button>
-  <h1 class="htext" data-i18n="header_title">uPyth 🐢</h1>
+  <button id="menuBtn" class="hamburger-btn" data-i18n-title="title_menu">☰</button>
+  <h1 class="htext"><span data-i18n="header_title">uPyth</span><img class="brand-logo" src="assets/icons/logo_turtle.svg" alt="" width="44" height="28"></h1>
+  <button id="versionBtn" class="version-chip" data-i18n-title="title_whats_new" type="button"></button>
 
   <div id="menuDropdown" class="menu-dropdown" style="display:none">
     <button id="newProjectBtn" data-i18n="btn_new_project" data-i18n-title="title_new_project">🆕 New Project</button>
@@ -52,6 +71,9 @@
     <button id="saveBtn" data-i18n="btn_save_xml" data-i18n-title="title_save_xml">💾 Save .xml</button>
     <button id="loadBtn" data-i18n="btn_load_xml" data-i18n-title="title_load_xml">📂 Load .xml</button>
     <input type="file" id="loadFileInput" accept=".xml" style="display:none" />
+    <button id="saveLessonZipBtn" data-i18n="btn_save_lesson_zip" data-i18n-title="title_save_lesson_zip">📦 Save lesson (ZIP)</button>
+    <button id="openLessonZipBtn" data-i18n="btn_open_lesson_zip" data-i18n-title="title_open_lesson_zip">📦 Open lesson (ZIP)</button>
+    <input type="file" id="openLessonZipInput" accept=".zip" style="display:none" />
     <div class="menu-sep"></div>
     <button id="downloadBtn" data-i18n="btn_download_py" data-i18n-title="title_download_py">⬇ Save .py</button>
     <button id="importPyBtn" data-i18n="btn_import_py" data-i18n-title="title_import_py">📥 Import .py</button>
@@ -65,22 +87,42 @@
   </div>
 
   <span id="status" class="status status-ready" data-i18n="status_ready">Ready</span>
-  <button id="lessonsBtn" class="hamburger-btn" title="Уроки" data-i18n-title="title_lessons" style="width:auto;padding:0 10px;font-size:13px">📖 <span data-i18n="btn_lessons">Lessons</span></button>
-  <button id="lessonTheoryBtn" class="hamburger-btn" title="Теорія до уроку" data-i18n-title="title_lesson_theory" style="width:auto;padding:0 10px;font-size:13px">📘 <span data-i18n="btn_lesson_theory">Теорія</span></button>
-  <button id="helpBtn" class="hamburger-btn" title="Про uPyth" data-i18n-title="title_help">?</button>
+  <!-- Кнопка «Підтримати» тимчасово прихована (сторінка donate.html ще не готова).
+  <button id="donateBtn" class="hamburger-btn" data-i18n-title="title_donate" style="width:auto;padding:0 10px;font-size:13px" onclick="window.location.href='donate.html'">💵 <span data-i18n="btn_donate">Donate</span></button>
+  -->
+  <button id="lessonsBtn" class="hamburger-btn" data-i18n-title="title_lessons" style="width:auto;padding:0 10px;font-size:13px">📖 <span data-i18n="btn_lessons">Lessons</span></button>
+  <button id="lessonTheoryBtn" class="hamburger-btn" data-i18n-title="title_lesson_theory" style="width:auto;padding:0 10px;font-size:13px">📘 <span data-i18n="btn_lesson_theory">Theory</span></button>
+  <button id="helpBtn" class="hamburger-btn" data-i18n-title="title_help">?</button>
   <select id="langSelect" title="Interface language" data-i18n-title="title_lang_select"></select>
 </header>
 
 <div id="helpModal" class="big-modal-overlay" style="display:none">
   <div class="big-modal-box" style="width:min(560px,100%)">
     <div class="big-modal-header">
-      <h3 data-i18n="help_title">Про uPyth</h3>
+      <h3 data-i18n="help_title">About uPyth</h3>
       <button id="helpModalClose" class="big-modal-close">✕</button>
     </div>
     <div class="big-modal-body">
-      <p data-i18n="help_p1">uPyth — навчальне середовище, створене для плавного переходу від блокового програмування (на кшталт Scratch) до текстового програмування мовою Python.</p>
-      <p data-i18n="help_p2">Через свою спеціалізацію та певні обмеження uPyth не претендує на заміну професійних середовищ розробки — його мета виключно освітня.</p>
+      <p data-i18n="help_p1"></p>
+      <ul class="help-list">
+        <li data-i18n="help_li1"></li>
+        <li data-i18n="help_li2"></li>
+        <li data-i18n="help_li3"></li>
+        <li data-i18n="help_li4"></li>
+      </ul>
+      <p data-i18n="help_p2"></p>
+      <p><span data-i18n="help_version">Version</span>: <b id="helpVersion"></b> · <a href="#" id="helpWhatsNew" data-i18n="btn_whats_new">What's new</a></p>
     </div>
+  </div>
+</div>
+
+<div id="whatsNewModal" class="big-modal-overlay" style="display:none">
+  <div class="big-modal-box" style="width:min(560px,100%)">
+    <div class="big-modal-header">
+      <h3 data-i18n="whats_new_title">What's new</h3>
+      <button id="whatsNewClose" class="big-modal-close">✕</button>
+    </div>
+    <div class="big-modal-body" id="whatsNewBody"></div>
   </div>
 </div>
 
@@ -90,7 +132,7 @@
     <div class="content">
       <div id="blocklyArea">
         <div id="blocklyDiv"></div>
-        <button id="extensionsBtn" class="ext-fab" title="Розширення (модулі: Turtle / Tkinter / Raspberry Pi Pico)">+</button>
+        <button id="extensionsBtn" class="ext-fab" data-i18n-title="title_extensions_btn">+</button>
       </div>
     </div>
   </section>
@@ -99,7 +141,7 @@
        мишкою змінювати ширину зон "Блоки"/"Код"/"Виконання", наводячи
        курсор на межу між ними. Логіка перетягування — в ui.js
        (setupPanelResizers), сам роздільник — суто розмітка/CSS. -->
-  <div class="panel-resizer" data-resizer="blocks-code" title="Перетягніть, щоб змінити ширину"></div>
+  <div class="panel-resizer" data-resizer="blocks-code" data-i18n-title="lp_resize"></div>
 
   <section class="panel" data-panel="code">
     <header><h2 class="htext" data-i18n="panel2_title">2) Python Code</h2></header>
@@ -115,7 +157,7 @@
     </div>
   </section>
 
-  <div class="panel-resizer" data-resizer="code-output" title="Перетягніть, щоб змінити ширину"></div>
+  <div class="panel-resizer" data-resizer="code-output" data-i18n-title="lp_resize"></div>
 
   <section class="panel" data-panel="output">
     <header>
@@ -124,11 +166,24 @@
     </header>
     <div id="runbar">
       <button id="runBtn" data-i18n="btn_run">▶ Run</button>
+      <button id="stopRunBtn" class="stop-run-btn" disabled data-i18n="btn_stop" data-i18n-title="title_stop">🛑 Stop</button>
       <button id="stopBtn" data-i18n="btn_reset">⏹ Reset</button>
+      <button id="axesBtn" class="axes-toggle-btn" hidden data-i18n-title="title_axes" title="Coordinate axes XY" aria-pressed="false">XY</button>
+      <button id="pngSaveBtn" hidden data-i18n="btn_save_png" data-i18n-title="title_save_png">🖼 Save PNG</button>
     </div>
-    <div class="canvasWrap" id="canvasWrap">
+    <div class="canvasWrap" id="canvasWrap" hidden>
       <div id="turtle-area"></div>
+      <div class="fs-controls" id="fsControls">
+        <button id="fsRunBtn" class="fs-btn"></button>
+        <button id="fsStopBtn" class="fs-btn"></button>
+        <button id="fsResetBtn" class="fs-btn"></button>
+        <button id="fsXYBtn" class="fs-btn" hidden></button>
+        <button id="fsPngBtn" class="fs-btn" hidden></button>
+      </div>
+      <div class="axes-overlay" id="axesOverlay" hidden><svg id="axesSvg" width="100%" height="100%"></svg></div>
     </div>
+    <div class="pico-area" id="picoArea" hidden></div>
+    <div class="split-h" id="consoleSplitter" hidden data-i18n-title="title_console_splitter" title="Resize console"></div>
     <pre id="output"></pre>
   </section>
 </div>
@@ -139,21 +194,24 @@
     <block type="flag_start"></block>
     <block type="import_random"></block>
     <block type="import_math"></block>
-  </category>
+      <block type="py_import"></block>
+    <block type="py_from_import"></block>
+</category>
    <category name="Movement" data-i18n-cat="cat_movement" data-cat-id="movement" colour="#343BBA">
     <block type="t_forward"><value name="DIST"><shadow type="math_number"><field name="NUM">100</field></shadow></value></block>
     <block type="t_backward"><value name="DIST"><shadow type="math_number"><field name="NUM">50</field></shadow></value></block>
     <block type="t_left"><value name="ANGLE"><shadow type="math_number"><field name="NUM">90</field></shadow></value></block>
     <block type="t_right"><value name="ANGLE"><shadow type="math_number"><field name="NUM">90</field></shadow></value></block>
+    <block type="t_goto"><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+    <block type="t_setx"><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+    <block type="t_sety"><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+    <block type="t_home"></block>
+    <block type="t_xcor"></block>
+    <block type="t_ycor"></block>
+    <block type="t_pos"></block>
   </category>
   <category name="Output" data-i18n-cat="cat_output" data-cat-id="output" colour="#8059ff">
-    <block type="print">
-        <value name="VALUE">
-            <shadow type="text">
-                <field name="TEXT">Hello World</field>
-            </shadow>
-        </value>
-    </block>
+    <block type="py_call"><mutation args="1" names=""></mutation><field name="FUNC">print</field><value name="ARG0"><shadow type="text"><field name="TEXT">Hello World</field></shadow></value></block>
     <block type="text_literal">
         <field name="TEXT">Hello World</field>
     </block>
@@ -167,7 +225,7 @@
     <block type="input_value">
         <value name="PROMPT">
             <shadow type="text">
-                <field name="TEXT">Введіть значення: </field>
+                <field name="TEXT" data-i18n-default="blk_input_prompt_default">Enter value: </field>
             </shadow>
         </value>
     </block>
@@ -185,6 +243,7 @@
   <category name="Variables" data-i18n-cat="cat_variables" data-cat-id="variables" custom="VARIABLE" colour="#0ea5e9"></category>
 
   <category name="Масиви" data-i18n-cat="cat_arrays" data-cat-id="arrays" colour="#f97316">
+    <label text="Списки" data-i18n-label="lbl_data_lists"></label>
     <block type="lists_create_with">
         <mutation items="3"></mutation>
     </block>
@@ -198,6 +257,23 @@
         <value name="TO"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
     </block>
     <block type="lists_indexOf"></block>
+    <block type="py_genexpr"></block>
+    <label text="Словники" data-i18n-label="lbl_data_dicts"></label>
+    <block type="py_dict_create"></block>
+    <block type="py_dict_set"></block>
+    <block type="py_dict_get"></block>
+    <label text="Кортежі" data-i18n-label="lbl_data_tuples"></label>
+    <block type="py_tuple"></block>
+    <label text="Спільні (списки, кортежі, текст)" data-i18n-label="lbl_data_common"></label>
+    <block type="seq_contains"></block>
+    <block type="seq_count"></block>
+    <block type="seq_convert"></block>
+    <block type="seq_range"></block>
+    <block type="seq_range2"></block>
+    <block type="seq_range3"></block>
+    <block type="seq_slice"></block>
+    <block type="seq_index"></block>
+    <block type="py_join"></block>
   </category>
 
   <category name="Pen" data-i18n-cat="cat_pen" data-cat-id="pen" colour="#22c55e">
@@ -222,14 +298,19 @@
         <value name="BY"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
     </block>
     <block type="controls_flow_statements"></block>
-  </category>
+      <block type="loop_each"></block>
+</category>
 
  <category name="Logic" data-i18n-cat="cat_logic" data-cat-id="logic" colour="#ff9900">
     <block type="logic_compare"></block>
     <block type="logic_boolean"></block>
+    <block type="logic_operation"></block>
+    <block type="logic_negate"></block>
     <block type="controls_if"></block>
     <block type="controls_ifelse"></block>
-  </category>
+      <block type="py_ifexp"></block>
+    <block type="py_try"></block>
+</category>
 
   <category name="Math" data-i18n-cat="cat_math" data-cat-id="math" colour="#10b981">
     <block type="math_number"><field name="NUM">0</field></block>
@@ -265,7 +346,17 @@
   <category name="Functions" data-i18n-cat="cat_functions" data-cat-id="functions" colour="#a855f7">
     <block type="define_function"></block>
     <block type="call_function"></block>
-  </category>
+      <block type="py_method_call"></block>
+    <block type="py_call_value"></block>
+    <block type="py_attr"></block>
+    <block type="py_return"></block>
+    <block type="py_global"></block>
+    <block type="py_i2c"></block>
+    <block type="py_pin"></block>
+    <block type="py_format"></block>
+    <block type="py_call"></block>
+    <block type="py_callv"></block>
+</category>
 </xml>
 
 <div id="toastContainer" class="toast-container" aria-live="polite"></div>
@@ -274,9 +365,20 @@
      відповідальністю в src/core/. Порядок підключення критичний: кожен
      наступний файл використовує глобальні функції/змінні з попередніх
      (детальніше — у коментарі на початку кожного файлу). -->
+<script src="js/turtle-axes.js"></script>
 <script src="src/core/generator.js"></script>
 <script src="src/core/blocks-turtle.js"></script>
+<script src="js/fonts/liberation-paths.js"></script>
+<script src="js/turtle-png.js"></script>
+<script src="js/extensions/pico-variant.js"></script>
+<script src="js/extensions/esp-profiles.js"></script>
+<script src="js/svg-export.js"></script>
 <script src="src/core/workspace.js"></script>
+<script src="src/core/py-parser.js"></script>
+<script src="src/core/run-code.js"></script>
+<script src="src/core/project-io.js"></script>
+<script src="src/core/panels.js"></script>
+<script src="js/extensions/wifi-blocks.js"></script>
 <script src="src/core/ui.js"></script>
 </body>
 </html>

@@ -64,7 +64,9 @@ module.exports = [
         },
         rules: {
             'no-undef': 'off', // див. коментар вгорі файлу
-            'no-unused-vars': ['warn', { args: 'none', varsIgnorePattern: '^_' }],
+            // vars: 'local' — верхньорівневі оголошення скриптів є глобалами браузера (див. коментар вгорі);
+            // ловимо лише справді невикористані локальні змінні.
+            'no-unused-vars': ['warn', { args: 'none', vars: 'local', varsIgnorePattern: '^_' }],
             'no-var': 'error',
             'prefer-const': 'warn',
             eqeqeq: 'warn',
@@ -77,9 +79,22 @@ module.exports = [
         },
     },
 
+    // Нові файли розширення Pico (розбиття): undefined-посилання ловимо лінтером, а не запуском у браузері
+    {
+        files: ['js/extensions/pico-catalog.js', 'js/extensions/pico-serial.js', 'js/extensions/pico-library-blocks.js', 'js/extensions/pico-board-panel.js'], // лише файли розбиття
+        languageOptions: {
+            sourceType: 'script',
+            ecmaVersion: 2021,
+            globals: { ...globals.browser },
+        },
+        rules: {
+            'no-undef': 'error',
+        },
+    },
+
     // Тести (Node.js, CommonJS, node:test)
     {
-        files: ['tests/**/*.js'],
+        files: ['tests/**/*.js', 'tools/**/*.js'],
         languageOptions: {
             sourceType: 'commonjs',
             ecmaVersion: 2021,

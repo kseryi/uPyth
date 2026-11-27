@@ -29,7 +29,8 @@ header {
     position: relative;
 }
 
-header h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; }
+header h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.brand-logo { height: 28px; width: auto; display: block; }
 .htext { color: #e5e7eb; }
 
 /* ================= Кнопка-гамбургер (☰) і випадаюче меню =================
@@ -358,6 +359,9 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
         flex: 1 1 auto !important;
     }
     .panel-resizer { display: none !important; }
+    /* У вузькому режимі панелі стоять одна під одною й wrap має висоту auto, тож «висота: 100%» у
+       #codeWrap не має від чого рахуватись і область коду схлопувалась до одного рядка. */
+    #codeWrap { min-height: 260px; }
 }
 
 /* ================= Кнопка "➕" розширень (синій кружечок) ================= */
@@ -401,7 +405,7 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     background: #0b1220;
     border: 1px solid #1f2937;
     border-radius: 14px;
-    width: min(720px, 100%);
+    width: min(1280px, 96vw);
     max-height: 88vh;
     display: flex;
     flex-direction: column;
@@ -585,6 +589,12 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 12px;
 }
+.tile-grid-collapsed { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+.modal-group-header .group-more-btn {
+    margin-left: auto; width: 32px; height: 28px; padding: 0; line-height: 1; font-size: 18px; letter-spacing: 1px;
+    border-radius: 6px; border: 1px solid #334155; background: rgba(255,255,255,.04); color: #cbd5e1; cursor: pointer;
+}
+.modal-group-header .group-more-btn:hover, .modal-group-header .group-more-btn.active { border-color: #60a5fa; color: #fff; }
 .tile-card {
     position: relative;
     display: flex;
@@ -603,6 +613,11 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 .tile-card.tile-active { border-color: #3b82f6; background: rgba(59,130,246,.08); }
 .tile-checkbox { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; }
 .tile-icon { border-radius: 8px; }
+.tile-icon-board { border-radius: 0; object-fit: contain; }  /* іконки плат ширші за квадрат */
+.tile-board { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tile-board img { height: 32px; width: auto; max-width: 72px; object-fit: contain; }
+.tile-board-label-need { color: #fcd34d !important; background: rgba(251,191,36,.12) !important; border-color: rgba(251,191,36,.5) !important; }
+.tile-board-label { font-size: 9px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #93c5fd; background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.35); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
 .tile-name { font-size: 13px; font-weight: 700; color: #e5e7eb; font-family: monospace; }
 .tile-desc { font-size: 11px; color: #94a3b8; line-height: 1.4; }
 .tile-badge {
@@ -662,12 +677,20 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     margin: 0 !important;
 }
 .blocklyToolboxCategoryLabel {
-    font-size: 11.5px !important;
+    font-size: 12px !important;
     font-weight: 600 !important;
     text-align: center !important;
     line-height: 1.25 !important;
-    white-space: normal !important;
-    max-width: 92px;
+    /* один рядок; те, що не влізло, — три крапки */
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-block !important;
+    vertical-align: middle;
+    box-sizing: border-box;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: calc(100% - 26px);
 }
 /* Активна (вибрана) категорія — синя підсвічена картка, як на макеті. */
 .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryContainer,
@@ -688,6 +711,9 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 }
 /* Статус більше не штовхає праву групу (Уроки/?/мова) вправо — цю роль
    тепер бере на себе перша кнопка правої групи. */
+/* Кнопка Donate прихована (див. index.htm). Повернути разом із кнопкою:
+#donateBtn { margin-left: auto; }
+#lessonsBtn { margin-left: 0; } */
 #lessonsBtn { margin-left: auto; }
 
 /* ================= Дизайн-оновлення: акцентна кнопка "Запустити" =================
@@ -702,6 +728,14 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     border-radius: 12px;
 }
 #runBtn:hover { background: #4d8ff0; border-color: #4d8ff0; }
+
+/* Кнопка «🛑 Зупинити»: як «Скинути», але з червоним акцентом; неактивна, коли нічого не виконується */
+.stop-run-btn {
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+.stop-run-btn:hover:not(:disabled) { background: #ef4444; color: #fff; }
+.stop-run-btn:disabled { opacity: .45; cursor: default; }
 
 /* ================= Заголовок групи в модальних вікнах (уроки, бібліотеки) ================= */
 .modal-group-header {
@@ -722,7 +756,7 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     background: var(--panel); color: var(--ink);
     border-left: 1px solid #334155; box-shadow: -8px 0 24px rgba(0, 0, 0, .35);
     transform: translateX(100%); transition: transform .25s ease;
-    z-index: 900;
+    z-index: 1100;
 }
 .lesson-panel.open { transform: translateX(0); }
 .lp-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; }
@@ -792,3 +826,130 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 .te-preview { flex: 1; overflow: auto; border: 1px solid #334155; border-radius: 6px; padding: 8px; }
 .te-msg { color: var(--warn); font-size: 12px; min-height: 16px; }
 .te-foot { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ================= Центр полотна черепашки (і при повноекранному режимі) ================= */
+/* Шари-канвас Skulpt мають фіксований розмір; центруємо їх у контейнері, щоб початок
+   черепашки (0,0) завжди був у центрі вікна. Шари лишаються накладеними один на одного. */
+#turtle-area { position: relative; overflow: hidden; }
+#turtle-area canvas {
+    position: absolute !important;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0 !important;
+}
+
+/* ================= Координатні осі XY (шар поверх полотна) ================= */
+.axes-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+}
+.axes-overlay[hidden] { display: none; }
+.axes-overlay line { stroke: #64748b; stroke-width: 1; }
+.axes-overlay text { fill: #475569; font-size: 11px; font-family: Consolas, monospace; }
+.axes-toggle-btn[hidden] { display: none; }
+#axesBtn.is-active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+
+/* ================= Вікно черепашки / tkinter / Pico: видимість і розміри ================= */
+/* Вікно черепашки займає всю ширину правої панелі; висоту визначає роздільник з консоллю. */
+.canvasWrap[hidden] { display: none !important; }
+/* Коли немає ні вікна, ні панелі Pico — консоль займає всю панель */
+.panel.no-canvas-window #output { height: auto; flex: 1 1 auto; min-height: 0; }
+/* Роздільник між верхньою частиною (вікно/Pico) і консоллю виводу */
+.split-h { flex: 0 0 6px; cursor: ns-resize; background: var(--muted); }
+.split-h:hover { background: var(--accent); }
+.split-h[hidden] { display: none; }
+/* Верхня частина (вікно черепашки або панель Pico) займає весь вільний простір, */
+/* а консоль має висоту, яку задає роздільник */
+.pico-area { flex: 1 1 auto; min-height: 0; overflow: auto; border-bottom: none; }
+.pico-area[hidden] { display: none; }
+.pico-board--hidden { display: none; }
+.pico-board-toggle.is-active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+
+/* ================= Керування у повноекранному режимі вікна черепашки ================= */
+/* Кнопки в правому верхньому куті; видимі лише коли вікно розгорнуто на весь екран. */
+.fs-controls { display: none; position: absolute; top: 10px; right: 10px; z-index: 1050; gap: 6px; }
+#canvasWrap.is-fullscreen .fs-controls { display: flex; }
+.fs-btn {
+    background: rgba(15, 23, 42, .85); color: #e2e8f0; border: 1px solid #334155;
+    border-radius: 6px; padding: 5px 10px; font-size: 13px; cursor: pointer;
+}
+.fs-btn:hover:not(:disabled) { background: #1e293b; }
+.fs-btn:disabled { opacity: .45; cursor: default; }
+.fs-btn[hidden] { display: none; }
+.fs-btn.is-active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+
+/* ================= Плата: зображення з файлу (assets/boards) ================= */
+.board-img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* ================= Висувна панель Flash для ESP32 ================= */
+.esp32-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw);
+    transform: translateX(100%); transition: transform .25s ease;
+    z-index: 1150; background: var(--panel); border-left: 1px solid var(--muted);
+    padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px;
+}
+.esp32-drawer.open { transform: translateX(0); }
+.esp32-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ================= Сторінка підтримки (donate.html) ================= */
+.donate-page { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+.donate-card { border: 1px solid var(--muted); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+.donate-card h3 { margin: 0 0 6px; }
+.donate-card code { font-size: 15px; word-break: break-all; }
+.donate-soon { opacity: .6; font-style: italic; }
+
+/* ================= Вікно прошивання ESP32: заголовок, кроки, кнопки ================= */
+.esp32-drawer-title { font-size: 20px; font-weight: 700; }
+.esp32-drawer .esp32-close { border-radius: 8px; padding: 2px 9px; font-size: 16px; line-height: 1.2; }
+.esp32-drawer .esp32-steps { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
+.esp32-drawer .esp32-note { font-size: 12px; color: var(--muted); margin: 4px 0 10px; }
+.esp32-drawer input[type=file]::file-selector-button {
+    background: var(--muted); color: var(--ink); border: 1px solid #334155;
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 14px; margin-right: 8px;
+}
+
+/* ================= Шрифт текстів блоків: вбудований Liberation Sans (js/fonts/liberation-sans.js) =================
+   Blockly задає шрифт у власних стилях (Helvetica Neue); налаштування fontStyle теми до них не доходить,
+   тож перекриваємо прямим правилом. Правило містить слово blockly — його бере і SVG-експорт. */
+.blocklyText, .blocklyText text, .blocklyText tspan,
+.blocklyFieldLabel, .blocklyEditableText text, .blocklyEditableText tspan,
+.blocklyFlyoutLabelText, .blocklyToolboxCategoryLabel {
+    font-family: 'UPY Liberation Sans', 'Liberation Sans', Arial, sans-serif !important;
+}
+
+/* ================= Вікно «Модулі»: ширина до HD (1280 px), на Full HD — більше, ніж 720 ================= */
+/* Єдиний розмір модальних вікон: .big-modal-box (модулі, уроки) — до HD 1280 px */
+
+/* Позначка «в розробці» на плитках модулів: маленькі жовті літери */
+.tile-dev-badge { display: block; margin-top: 4px; font-size: 10px; color: #facc15; letter-spacing: .04em; }
+
+/* Спливаюче повідомлення про код і плату (зникає за 8 с) */
+.code-toast { position: fixed; right: 16px; bottom: 16px; z-index: 10000; max-width: 380px; padding: 12px 16px; border-radius: 10px; background: #1f2937; color: #fde68a; border: 1px solid #f59e0b; box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 14px; line-height: 1.4; }
+
+/* Позначка версії поруч із назвою */
+.version-chip {
+    background: transparent;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 6px;
+}
+.version-chip:hover { color: #e5e7eb; border-color: #64748b; }
+#whatsNewBody h4 { margin: 4px 0; color: #e5e7eb; }
+
+/* Посилання на прошивки в панелі прошивання Pico */
+.esp32-drawer .esp32-link { color: #7cb7ff; font-size: 13px; text-decoration: underline; margin: 0 0 6px; }
+
+/* Заголовки груп усередині палітри (Дані: списки / словники / кортежі) */
+.blocklyFlyoutLabelText { font-weight: 700; font-size: 13px; fill: #fdba74 !important; }
+
+/* Плитка уроку-чернетки (видно лише за ?drafts=1) */
+.tile-card { position: relative; }
+.tile-draft { outline: 2px dashed #f59e0b; outline-offset: -2px; }
+.tile-badge { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f59e0b; color: #1f2937; }
