@@ -48,7 +48,7 @@ function valueToCode(block, name, fallback) {
     const target = block.getInputTargetBlock(name);
     if (!target) return fallback;
     const fn = PY[target.type];
-    if (!fn) { console.warn('Немає генератора для типу блоку:', target.type); return fallback; }
+    if (!fn) { console.warn('No code generator for block type:', target.type); return fallback; }
     const result = fn(target);
     return Array.isArray(result) ? result[0] : result;
 }
@@ -64,7 +64,7 @@ function chainToCode(startBlock) {
             const result = fn(b);
             code += Array.isArray(result) ? result[0] : result;
         } else {
-            console.warn('Немає генератора для типу блоку:', b.type);
+            console.warn('No code generator for block type:', b.type);
         }
         b = b.getNextBlock();
     }
