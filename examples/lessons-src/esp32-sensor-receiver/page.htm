@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Датчик</title>
+<style>body{font-family:sans-serif;text-align:center;margin-top:40px}#v{font-size:32px;margin:16px}</style>
+</head><body>
+<h1 id="n">Очікуємо дані…</h1>
+<div id="v"></div>
+<script>
+function upd(){fetch('/last').then(r=>r.text()).then(s=>{
+  var p=s.split(',');if(p.length<3)return;
+  document.getElementById('n').textContent=p[0];
+  document.getElementById('v').textContent='Температура: '+p[1]+' °C'+(p[2]=='-'?'':'  Вологість: '+p[2]+' %');
+}).catch(function(){});}
+upd();setInterval(upd,3000);
+</script>
+</body></html>

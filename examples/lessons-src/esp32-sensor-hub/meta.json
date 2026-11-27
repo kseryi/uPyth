@@ -1,0 +1,14 @@
+{
+  "id": "esp32-sensor-hub",
+  "category": "esp32",
+  "board": "esp32",
+  "titles": {
+    "uk": "4. Хаб на ESP32: усі пристрої разом",
+    "en": "4. ESP32 hub: all devices together"
+  },
+  "description": {
+    "uk": "ESP32 збирає дані кількох датчиків у словник, показує таблицю й керує реле.",
+    "en": "ESP32 collects data from several sensors into a dictionary, shows a table and controls the relay."
+  },
+  "page": "page.htm"
+}

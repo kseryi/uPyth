@@ -1,0 +1,12 @@
+{
+  "id": "turtle-chessboard",
+  "titles": {
+    "uk": "Шахівниця",
+    "en": "A chessboard"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Вкладені цикли, умова і заливка.",
+    "en": "Nested loops, a condition and a fill."
+  }
+}

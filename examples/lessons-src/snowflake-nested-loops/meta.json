@@ -1,0 +1,12 @@
+{
+  "id": "snowflake-nested-loops",
+  "titles": {
+    "uk": "Сніжинка з паралелограмів",
+    "en": "Snowflake of parallelograms"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Сніжинка з шести паралелограмів: вкладені цикли і заливка.",
+    "en": "Snowflake of six parallelograms: nested loops and fill."
+  }
+}

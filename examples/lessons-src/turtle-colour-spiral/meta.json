@@ -1,0 +1,12 @@
+{
+  "id": "turtle-colour-spiral",
+  "titles": {
+    "uk": "Триколірна спіраль",
+    "en": "A three-colour spiral"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Умова elif чергує три кольори.",
+    "en": "An elif condition cycles through three colours."
+  }
+}

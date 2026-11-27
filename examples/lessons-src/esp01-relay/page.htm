@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реле</title>
+<style>body{font-family:sans-serif;text-align:center;margin-top:40px}button{font-size:22px;margin:8px;padding:14px 28px}#st{font-size:26px;margin:20px}</style>
+</head><body>
+<h1>Керування реле</h1>
+<div id="st">Стан: ?</div>
+<button onclick="cmd('on')">Увімкнути</button>
+<button onclick="cmd('off')">Вимкнути</button>
+<script>
+function cmd(c){fetch('/'+c).then(r=>r.text()).then(t=>{document.getElementById('st').textContent='Стан: '+t;}).catch(function(){});}
+cmd('state');
+</script>
+</body></html>

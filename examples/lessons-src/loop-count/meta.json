@@ -1,0 +1,12 @@
+{
+  "id": "loop-count",
+  "category": "python_basics",
+  "titles": {
+    "uk": "Цикл з лічильником",
+    "en": "Counting loop"
+  },
+  "description": {
+    "uk": "Цикл повторює дію задану кількість разів.",
+    "en": "A loop repeats an action a set number of times."
+  }
+}

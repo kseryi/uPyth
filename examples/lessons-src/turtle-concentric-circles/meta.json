@@ -1,0 +1,12 @@
+{
+  "id": "turtle-concentric-circles",
+  "titles": {
+    "uk": "Концентричні кола",
+    "en": "Concentric circles"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Кола різного радіуса з одним центром.",
+    "en": "Circles of different radii around one centre."
+  }
+}
