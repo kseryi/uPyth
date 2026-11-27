@@ -109,8 +109,8 @@ test('parseExpr: math_round — math.floor(x)', () => {
     assert.match(xml, /ROUNDDOWN/);
 });
 
-test('parseExpr: text_length — len(s)', () => {
-    assert.equal(blockType(parseExpr('len(s)')), 'text_length');
+test('parseExpr: len(s) — блок довжини lists_length (працює і для рядків, і для списків)', () => {
+    assert.equal(blockType(parseExpr('len(s)')), 'lists_length');
 });
 
 // ---------- Масиви ----------

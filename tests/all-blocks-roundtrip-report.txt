@@ -1,0 +1,39 @@
+ДВОСТОРОННІЙ ПАРСИНГ: усі блоки -> код -> блоки
+
+Блоків у XML (очікувано): 147, завантажено в Blockly: 147, типів: 114
+Помилки завантаження XML у Blockly: немає
+Блоків після повернення з коду: 204
+
+Зникли після повернення (тип: було -> стало):
+  call_function (1->0)
+  lists_getIndex (1->0)
+  lists_indexOf (1->0)
+  lists_length (1->0)
+  text (1->0)
+  tk_var_get (1->0)
+  controls_ifelse (1->0)
+  flag_start (1->0)
+  lists_setIndex (1->0)
+  t_fillcolor_list (1->0)
+  t_square (1->0)
+
+З'явились зайві (тип: було -> стало):
+  controls_if (1->2)
+  lists_create_with (1->2)
+  logic_boolean (1->4)
+  math_arithmetic (1->2)
+  math_number (1->33)
+  text_length (1->2)
+  text_literal (1->22)
+  tk_entry_get (1->2)
+  controls_repeat_ext (1->2)
+  t_fillcolor_manual (1->2)
+  t_forward (1->2)
+  t_right (1->2)
+  raw_python_line (0->1)
+  raw_python_expr (0->2)
+
+Сирих блоків (raw_python_*) у результаті: 3
+  [][(1) - 1] = "a"
+  ][(1)
+  (([].index("a") + 1) if "a" in [] else 0)

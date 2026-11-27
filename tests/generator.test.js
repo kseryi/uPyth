@@ -176,3 +176,63 @@ test('t_forward: рухає ЗМІННУ поточну черепаху (curren
 });
 
 
+
+// ---------- controls_for: чистий вивід range() ----------
+// Регресія: генератор раніше писав "range(0, n - 1 + 1, 1)" — тепер
+// "range(n)" / "range(a, b)" / "range(a, b, c)", тобто стабільно з парсером.
+const { loadGenerator: loadGenForFor, fieldBlock: fbFor, valueInputBlock: vibFor } = require('./helpers/load-generator');
+const genFor = loadGenForFor();
+
+function forLoop({ from, to, by, varName = 'i' }) {
+    const inputs = {};
+    if (from !== undefined) inputs.FROM = from;
+    if (to !== undefined) inputs.TO = to;
+    if (by !== undefined) inputs.BY = by;
+    return vibFor('controls_for', inputs, { VAR: varName });
+}
+const num = (n) => fbFor('math_number', { NUM: String(n) });
+const varRef = (name) => fbFor('variables_get', { VAR: name });
+const minusOne = (a) => vibFor('math_arithmetic', { A: a, B: num(1) }, { OP: 'MINUS' });
+
+test('controls_for: TO=4, FROM=0, BY=1 → range(5)', () => {
+    const code = genFor.PY['controls_for'](forLoop({ from: num(0), to: num(4), by: num(1) }));
+    assert.match(code, /^for i in range\(5\):\n/);
+});
+
+test('controls_for: TO=n-1 → range(n)', () => {
+    const code = genFor.PY['controls_for'](forLoop({ from: num(0), to: minusOne(varRef('n')), by: num(1) }));
+    assert.match(code, /^for i in range\(n\):\n/);
+});
+
+test('controls_for: FROM=1, TO=5 → range(1, 6)', () => {
+    const code = genFor.PY['controls_for'](forLoop({ from: num(1), to: num(5), by: num(1) }));
+    assert.match(code, /^for i in range\(1, 6\):\n/);
+});
+
+test('controls_for: BY=2 → range(FROM, TO+1, 2) у канонічній формі', () => {
+    const code = genFor.PY['controls_for'](forLoop({ from: num(0), to: num(9), by: num(2) }));
+    assert.match(code, /^for i in range\(0, 10, 2\):\n/);
+});
+
+// ---------- Координати черепашки (канонічні назви: goto, setx, sety, home, xcor, ycor, pos) ----------
+function turtleNamed(name) {
+    PY['create_turtle'](fieldBlock('create_turtle', { NAME: name }));
+}
+test('координати: канонічний вивід goto/setx/sety/home', () => {
+    turtleNamed('t');
+    const gt = valueInputBlock('t_goto', { X: fieldBlock('math_number', { NUM: '10' }), Y: fieldBlock('math_number', { NUM: '-5' }) });
+    assert.equal(PY['t_goto'](gt), 't.goto(10, -5)\n');
+    assert.equal(PY['t_setx'](valueInputBlock('t_setx', { X: fieldBlock('math_number', { NUM: '3' }) })), 't.setx(3)\n');
+    assert.equal(PY['t_sety'](valueInputBlock('t_sety', { Y: fieldBlock('math_number', { NUM: '7' }) })), 't.sety(7)\n');
+    assert.equal(PY['t_home'](fieldBlock('t_home', {})), 't.home()\n');
+});
+test('координати: значення xcor/ycor/pos генеруються з канонічною назвою pos()', () => {
+    turtleNamed('t');
+    assert.deepEqual([...PY['t_xcor'](fieldBlock('t_xcor', {}))], ['t.xcor()', 0]);
+    assert.deepEqual([...PY['t_ycor'](fieldBlock('t_ycor', {}))], ['t.ycor()', 0]);
+    assert.deepEqual([...PY['t_pos'](fieldBlock('t_pos', {}))], ['t.pos()', 0]);
+});
+test('координати: блок pos() використовує поточну черепаху', () => {
+    turtleNamed('my_turtle');
+    assert.deepEqual([...PY['t_pos'](fieldBlock('t_pos', {}))], ['my_turtle.pos()', 0]);
+});
