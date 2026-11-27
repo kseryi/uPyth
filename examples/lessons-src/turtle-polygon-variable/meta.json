@@ -1,0 +1,12 @@
+{
+  "id": "turtle-polygon-variable",
+  "titles": {
+    "uk": "Багатокутник зі змінною",
+    "en": "A polygon with a variable"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Кількість сторін зберігається у змінній.",
+    "en": "The number of sides is stored in a variable."
+  }
+}

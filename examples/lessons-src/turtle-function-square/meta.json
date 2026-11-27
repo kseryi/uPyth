@@ -1,0 +1,12 @@
+{
+  "id": "turtle-function-square",
+  "titles": {
+    "uk": "Функція для квадрата",
+    "en": "A function for the square"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Своя команда: def square(size).",
+    "en": "Your own command: def square(size)."
+  }
+}

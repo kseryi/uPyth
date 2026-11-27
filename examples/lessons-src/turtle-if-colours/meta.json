@@ -1,0 +1,12 @@
+{
+  "id": "turtle-if-colours",
+  "titles": {
+    "uk": "Умова: чергування кольорів",
+    "en": "Conditions: alternating colours"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "if і else обирають колір сторони.",
+    "en": "if and else choose the colour of a side."
+  }
+}

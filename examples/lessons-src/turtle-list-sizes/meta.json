@@ -1,0 +1,12 @@
+{
+  "id": "turtle-list-sizes",
+  "titles": {
+    "uk": "Список чисел",
+    "en": "A list of numbers"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Цикл for проходить по списку довжин.",
+    "en": "A for loop that walks over a list of lengths."
+  }
+}

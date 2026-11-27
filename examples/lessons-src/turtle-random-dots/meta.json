@@ -1,0 +1,12 @@
+{
+  "id": "turtle-random-dots",
+  "titles": {
+    "uk": "Випадкові точки",
+    "en": "Random dots"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Модуль random: випадкові координати.",
+    "en": "The random module: random coordinates."
+  }
+}

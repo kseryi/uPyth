@@ -1,0 +1,12 @@
+{
+  "id": "turtle-function-polygon",
+  "titles": {
+    "uk": "Функція багатокутника",
+    "en": "A polygon function"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Функція з двома параметрами: n і size.",
+    "en": "A function with two parameters: n and size."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "turtle-house",
+  "titles": {
+    "uk": "Будиночок",
+    "en": "A little house"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Квадратна стіна і трикутний дах із заливкою.",
+    "en": "A square wall and a filled triangular roof."
+  }
+}

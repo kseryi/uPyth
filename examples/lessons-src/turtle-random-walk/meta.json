@@ -1,0 +1,12 @@
+{
+  "id": "turtle-random-walk",
+  "titles": {
+    "uk": "Випадкове блукання",
+    "en": "A random walk"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "random.choice вибирає напрямок.",
+    "en": "random.choice picks the direction."
+  }
+}
