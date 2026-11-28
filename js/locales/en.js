@@ -28,7 +28,7 @@ registerLanguage('en', 'English', {
     btn_download_py: '⬇ .py',
     btn_sync_now: '🔄 Sync now',
 
-    note_code: 'Change blocks — code updates automatically. Editing code updates blocks when you press <b>Enter</b> (i.e. when a line is finished) — not on a timer — or immediately via the button below — but only for constructs that blocks support; the rest is kept as grey 🐍 placeholder blocks so the code is never lost.',
+    note_code: 'Change blocks — code updates automatically. Editing code updates blocks when you press <b>Enter</b> (i.e. when a line is finished), or immediately via the button below — but only for constructs that blocks support; the rest is kept as grey 🐍 placeholder blocks so the code is never lost.',
 
     title_toggle_blocks: 'Hide the blocks panel, keep only the Python code',
     title_new_project: 'Clear everything and start a new project',
