@@ -1,5 +1,8 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Fix — library source badges no longer cover the checkbox
+- In the "Modules" window the badges "built-in" / "from /libraries" were drawn over the tile checkbox. They are now in the top-left corner of the tile (`style.css`).
+
 # Change — release version 0.2.0, "What's new" window removed
 - Version is now `0.2.0` (no `-rc.1` suffix) in `package.json`, `package-lock.json` and `js/version.js`; the badge next to the title shows `v0.2.0`.
 - The badge is now a plain label: it no longer opens the "What's new" window. The window, its `js/locales/whatsnew.js` list, the "What's new" link in the "?" help and the related i18n keys are removed — the help already covers it; history lives in `CHANGELOG`.

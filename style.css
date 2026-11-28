@@ -630,6 +630,8 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 .tile-badge.bundled { background: rgba(168,85,247,.15); color: #c084fc; }
 .tile-badge.ready { background: rgba(56,189,248,.15); color: #38bdf8; }
 .tile-badge.missing { background: rgba(245,158,11,.15); color: #f59e0b; }
+/* Позначки джерела бібліотеки — зліва вгорі, щоб не перекривати чекбокс (справа) */
+.tile-badge.builtin, .tile-badge.bundled, .tile-badge.ready, .tile-badge.missing { position: absolute; top: 8px; left: 8px; right: auto; margin-top: 0; font-size: 9px; font-weight: 600; padding: 2px 7px; }
 .tile-import-btn { font-size: 10px; padding: 3px 8px; margin-top: 2px; }
 
 /* ================= Дизайн-оновлення: панель команд (toolbox) у вигляді
