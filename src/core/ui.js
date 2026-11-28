@@ -478,40 +478,13 @@ initMenu();
     closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 })();
-// ================= Версія і «Що нового» =================
-(function initWhatsNew() {
-    const modal = document.getElementById('whatsNewModal');
-    const body = document.getElementById('whatsNewBody');
-    const chip = document.getElementById('versionBtn');
-    const helpModal = document.getElementById('helpModal');
-    if (!modal || !body) return;
+// ================= Версія =================
+(function initVersion() {
     const version = window.UPYTH_VERSION || '';
+    const chip = document.getElementById('versionBtn');
     if (chip) chip.textContent = 'v' + version;
     const hv = document.getElementById('helpVersion');
     if (hv) hv.textContent = version;
-    function render() {
-        const lang = (typeof currentLang === 'function' && currentLang()) || 'uk';
-        body.textContent = '';
-        (window.UPYTH_WHATS_NEW || []).forEach(rel => {
-            const h = document.createElement('h4');
-            h.textContent = rel.version + (rel.date ? ' — ' + rel.date : '');
-            body.appendChild(h);
-            const ul = document.createElement('ul');
-            ul.className = 'help-list';
-            (rel[lang] || rel.uk || rel.en || []).forEach(line => {
-                const li = document.createElement('li');
-                li.textContent = line;
-                ul.appendChild(li);
-            });
-            body.appendChild(ul);
-        });
-    }
-    function open() { render(); if (helpModal) helpModal.style.display = 'none'; modal.style.display = 'flex'; }
-    if (chip) chip.addEventListener('click', open);
-    const link = document.getElementById('helpWhatsNew');
-    if (link) link.addEventListener('click', (e) => { e.preventDefault(); open(); });
-    document.getElementById('whatsNewClose').addEventListener('click', () => { modal.style.display = 'none'; });
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 })();
 setupPanelResizers();
 updatePanelLayout();
