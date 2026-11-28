@@ -19,7 +19,6 @@
        Порядок важливий: languages.js ПЕРШИЙ (реєструє registerLanguage),
        локалізації — після нього, app.js — останнім. -->
   <script src="js/version.js"></script>
-  <script src="js/locales/whatsnew.js"></script>
   <script src="js/languages.js"></script>
   <script src="js/locales/uk.js"></script>
   <script src="js/locales/en.js"></script>
@@ -64,7 +63,7 @@
 <header>
   <button id="menuBtn" class="hamburger-btn" data-i18n-title="title_menu">☰</button>
   <h1 class="htext"><span data-i18n="header_title">uPyth</span><img class="brand-logo" src="assets/icons/logo_turtle.svg" alt="" width="44" height="28"></h1>
-  <button id="versionBtn" class="version-chip" data-i18n-title="title_whats_new" type="button"></button>
+  <span id="versionBtn" class="version-chip"></span>
 
   <div id="menuDropdown" class="menu-dropdown" style="display:none">
     <button id="newProjectBtn" data-i18n="btn_new_project" data-i18n-title="title_new_project">🆕 New Project</button>
@@ -112,18 +111,8 @@
         <li data-i18n="help_li4"></li>
       </ul>
       <p data-i18n="help_p2"></p>
-      <p><span data-i18n="help_version">Version</span>: <b id="helpVersion"></b> · <a href="#" id="helpWhatsNew" data-i18n="btn_whats_new">What's new</a></p>
+      <p><span data-i18n="help_version">Version</span>: <b id="helpVersion"></b></p>
     </div>
-  </div>
-</div>
-
-<div id="whatsNewModal" class="big-modal-overlay" style="display:none">
-  <div class="big-modal-box" style="width:min(560px,100%)">
-    <div class="big-modal-header">
-      <h3 data-i18n="whats_new_title">What's new</h3>
-      <button id="whatsNewClose" class="big-modal-close">✕</button>
-    </div>
-    <div class="big-modal-body" id="whatsNewBody"></div>
   </div>
 </div>
 

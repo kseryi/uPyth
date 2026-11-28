@@ -1,5 +1,10 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Change — release version 0.2.0, "What's new" window removed
+- Version is now `0.2.0` (no `-rc.1` suffix) in `package.json`, `package-lock.json` and `js/version.js`; the badge next to the title shows `v0.2.0`.
+- The badge is now a plain label: it no longer opens the "What's new" window. The window, its `js/locales/whatsnew.js` list, the "What's new" link in the "?" help and the related i18n keys are removed — the help already covers it; history lives in `CHANGELOG`.
+- Docs (`PRODUCT.md`, `RELEASE_0.2.0.md`, developer guide) updated; `tests/version.test.js` now also checks there is no pre-release suffix.
+
 # Fix — turtle shapes Pac-Man, Penguin and Star
 - Skulpt has no `turtle.register_shape(name, polygon)` (only a one-argument Screen method for gif files), so programs using these shapes failed with `AttributeError`. New `js/turtle-shapes.js` patches Skulpt's `turtle.js` at load time: `register_shape`/`addshape` now take a polygon and are available at module level. If Skulpt is updated and the text changes, the patch is skipped with a console warning and a test fails.
 - The polygons were drawn with the wrong orientation (CPython shapes point along +Y; ours had the Pac-Man mouth to the side and the star upside down). Redrawn: Pac-Man's mouth, the star's tip and the penguin's beak now point where the turtle is heading; the penguin has a new silhouette.

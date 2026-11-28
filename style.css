@@ -937,11 +937,9 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     border-radius: 10px;
     padding: 1px 8px;
     font-size: 11px;
-    cursor: pointer;
     margin-left: 6px;
+    cursor: default;
 }
-.version-chip:hover { color: #e5e7eb; border-color: #64748b; }
-#whatsNewBody h4 { margin: 4px 0; color: #e5e7eb; }
 
 /* Посилання на прошивки в панелі прошивання Pico */
 .esp32-drawer .esp32-link { color: #7cb7ff; font-size: 13px; text-decoration: underline; margin: 0 0 6px; }
