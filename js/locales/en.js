@@ -36,10 +36,7 @@ registerLanguage('en', 'English', {
     title_load_xml: 'Load a project from an .xml file',
     title_download_py: 'Download the code as a .py file',
     title_lang_select: 'Interface language',
-    title_whats_new: 'What is new',
     help_version: 'Version',
-    btn_whats_new: 'What is new',
-    whats_new_title: 'What is new',
 
     status_ready: 'Ready',
     status_running: 'Running...',

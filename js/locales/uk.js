@@ -35,10 +35,7 @@ registerLanguage('uk', 'Українська', {
     title_load_xml: 'Завантажити проєкт з .xml файлу',
     title_download_py: 'Завантажити код як .py файл',
     title_lang_select: 'Мова інтерфейсу',
-    title_whats_new: 'Що нового',
     help_version: 'Версія',
-    btn_whats_new: 'Що нового',
-    whats_new_title: 'Що нового',
 
     status_ready: 'Готово',
     status_running: 'Виконується...',
