@@ -15,7 +15,7 @@ src/core/            core: generator.js, blocks-turtle.js (blocks and BLOCK_TABL
 js/                  extensions.js (module registry), lessons.js, lesson-panel.js, lesson-package.js,
                      lesson-pdf.js, theory-*.js, svg-export.js, zip-lite.js, languages.js, version.js
 js/extensions/       pico*.js, esp32.js, esp8266.js, esp01.js, esp-profiles.js, tkinter.js, wifi-blocks.js …
-js/locales/          uk.js, en.js, whatsnew.js
+js/locales/          uk.js, en.js
 lessons/             catalog.js and lesson packages by category
 libraries/           MicroPython library code (bundled into pico_libraries.js)
 examples/            corpus (programs for checks), lessons-src (lesson sources)
@@ -53,10 +53,9 @@ npm run lint     # eslint, 0 errors
 Tests run in Node (isolated `vm`), without a browser: they check logic and code text.
 On-screen appearance and board behavior are checked manually or with Playwright scripts (`tools/check-lessons-browser.js`).
 
-## 7. Version and "What's new"
+## 7. Version
 
 - Version: `package.json` and `js/version.js` must match (test `version.test.js`).
-- User-facing change list: `js/locales/whatsnew.js` (uk / en).
 - Development log: `CHANGELOG.md`.
 
 ## 8. Known technical debt
