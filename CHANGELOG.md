@@ -1,5 +1,18 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Fix — turtle shapes Pac-Man, Penguin and Star
+- Skulpt has no `turtle.register_shape(name, polygon)` (only a one-argument Screen method for gif files), so programs using these shapes failed with `AttributeError`. New `js/turtle-shapes.js` patches Skulpt's `turtle.js` at load time: `register_shape`/`addshape` now take a polygon and are available at module level. If Skulpt is updated and the text changes, the patch is skipped with a console warning and a test fails.
+- The polygons were drawn with the wrong orientation (CPython shapes point along +Y; ours had the Pac-Man mouth to the side and the star upside down). Redrawn: Pac-Man's mouth, the star's tip and the penguin's beak now point where the turtle is heading; the penguin has a new silhouette.
+- Tests: `tests/turtle-shapes.test.js`.
+
+# Feature — a dedicated icon for every sensor / module tile
+- 17 new icons in the project style (`assets/icons/sn_*.svg`, `servo.svg`): I2C, NeoPixel, SSD1306, ST7789, ILI9341, LCD1602, DHT, DS18B20, BH1750, BMP280, MPU6050, HC-SR04, servo, stepper, waveshareMD, PCA9685, SD card. Each library tile in the "Libraries" window now points to its own icon via `icon:` in `pico-catalog.js`; software-only libraries (asyncio, umqtt, urequests, aioble, lcd_api, webserver) keep the category icon.
+- The SVGs avoid `feDropShadow` (it renders blank in older viewers, e.g. librsvg).
+- Test: `tests/lib-icons.test.js`.
+
+# Feature — new Tkinter icon
+- `assets/icons/tkinter.svg` redrawn in the style of the turtle logo and board icons (window with a cursor pressing a button); used on the module tile and the lesson category.
+
 # Feature — new project logo (turtle)
 - The header shows the project turtle (`assets/icons/logo_turtle.svg`, a proportion-safe copy of `turtle_icon.svg`) instead of the 🐢 emoji; the same image is the browser tab icon.
 
