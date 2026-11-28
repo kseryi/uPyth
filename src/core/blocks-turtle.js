@@ -50,31 +50,34 @@ function warnBlock(block, message) {
 function polygonToPyTuple(points) {
     return '(' + points.map(p => `(${p[0]}, ${p[1]})`).join(', ') + ')';
 }
+// Форми-полігони мають ту саму орієнтацію, що й вбудовані (як у CPython turtle):
+// «уперед» = +Y, +X = праворуч від напрямку руху. Тому при heading=0 (на схід)
+// пащека pacman, верхівка зірки й голова пінгвіна дивляться туди, куди йде черепашка.
+function r1(n) { return Math.round(n * 10) / 10; }
 function pacmanPolygon() {
-    const radius = 20, gapDeg = 60, steps = 16;
+    const radius = 14, gapDeg = 70, steps = 20;
     const pts = [[0, 0]];
     const start = gapDeg / 2, end = 360 - gapDeg / 2;
     for (let i = 0; i <= steps; i++) {
-        const ang = (start + (end - start) * i / steps) * Math.PI / 180;
-        pts.push([Math.round(radius * Math.cos(ang) * 10) / 10, Math.round(-radius * Math.sin(ang) * 10) / 10]);
+        const a = (start + (end - start) * i / steps) * Math.PI / 180; // кут від осі +Y за годинниковою
+        pts.push([r1(radius * Math.sin(a)), r1(radius * Math.cos(a))]);
     }
     return pts;
 }
 function starPolygon() {
-    const outerR = 20, innerR = 8, points = 5, pts = [];
-    for (let i = 0; i < points * 2; i++) {
+    const outerR = 16, innerR = 6.5, pts = [];
+    for (let i = 0; i < 10; i++) {
         const r = i % 2 === 0 ? outerR : innerR;
-        const ang = (Math.PI / points) * i - Math.PI / 2;
-        pts.push([Math.round(r * Math.cos(ang) * 10) / 10, Math.round(r * Math.sin(ang) * 10) / 10]);
+        const a = Math.PI / 5 * i; // i=0 — верхівка на осі +Y
+        pts.push([r1(r * Math.sin(a)), r1(r * Math.cos(a))]);
     }
     return pts;
 }
 function penguinPolygon() {
-    // спрощений вектор-силует пінгвіна (одноколірний полігон)
-    return [
-        [0, 24], [6, 22], [10, 16], [11, 6], [9, -4], [12, -10], [6, -9], [4, -16], [0, -20],
-        [-4, -16], [-6, -9], [-12, -10], [-9, -4], [-11, 6], [-10, 16], [-6, 22]
-    ];
+    // силует пінгвіна: дзьоб уперед (+Y), крильця вбік, лапки позаду
+    const right = [[0, 19], [3, 18], [5, 14], [5, 10], [8, 6], [10, 0], [11, -7], [8, -6], [7, -10], [9, -13], [12, -17], [5, -16], [0, -14]];
+    const left = right.slice(1, -1).reverse().map(p => [-p[0], p[1]]);
+    return right.concat(left);
 }
 const VECTOR_SHAPES = { pacman: pacmanPolygon, star: starPolygon, penguin: penguinPolygon };
 const ALLOWED_SHAPES = ['turtle', 'circle', 'arrow', 'classic', 'square', 'triangle', 'pacman', 'penguin', 'star'];
