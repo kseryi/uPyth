@@ -15,7 +15,7 @@ src/core/            ядро: generator.js, blocks-turtle.js (блоки і BLO
 js/                  extensions.js (реєстр модулів), lessons.js, lesson-panel.js, lesson-package.js,
                      lesson-pdf.js, theory-*.js, svg-export.js, zip-lite.js, languages.js, version.js
 js/extensions/       pico*.js, esp32.js, esp8266.js, esp01.js, esp-profiles.js, tkinter.js, wifi-blocks.js …
-js/locales/          uk.js, en.js, whatsnew.js
+js/locales/          uk.js, en.js
 lessons/             catalog.js і пакети уроків за категоріями
 libraries/           код бібліотек MicroPython (збирається в pico_libraries.js)
 examples/            corpus (програми для перевірки), lessons-src (джерела уроків)
@@ -53,10 +53,9 @@ npm run lint     # eslint, 0 помилок
 Тести працюють у Node (ізольований `vm`), без браузера: перевіряють логіку і текст коду.
 Вигляд на екрані і поведінку з платою перевіряють вручну або скриптами Playwright (`tools/check-lessons-browser.js`).
 
-## 7. Версія і «Що нового»
+## 7. Версія
 
 - Версія: `package.json` і `js/version.js` мають збігатися (тест `version.test.js`).
-- Список змін для користувачів: `js/locales/whatsnew.js` (uk / en).
 - Журнал розробки: `CHANGELOG.md`.
 
 ## 8. Відомий технічний борг
