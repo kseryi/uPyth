@@ -1,5 +1,9 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Fix — lesson ZIP now keeps the web page (index.htm + style.css)
+- "Save lesson ZIP" did not run the `projectSave` hook, so the HTML page from the page editor (Wi-Fi lessons) was lost; the plain project `.xml` kept it. Now the page and style are written into `lesson.xml` and restored when the lesson ZIP or a published lesson is opened.
+- Tests: `tests/lesson-zip-page.test.js`.
+
 # Fix — libraries follow the Python `import` (blocks and upload to the board)
 - The import in the Python code is now the single reference. Module→library mapping is built from the catalog (file names: `stepper`, `bmp280`, `st7789py`, `umqtt.simple`, `servo`, …) plus aliases; `machine.I2C(...)` / `SoftI2C(...)` also enables I2C even without `from machine import I2C`.
 - Upload to the board (`syncLibrariesToDevice`) copies every library imported in the code, even if its tile is not ticked and its block category is hidden (only those supported by the current board; dependencies included).
