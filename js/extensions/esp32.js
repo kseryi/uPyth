@@ -34,7 +34,8 @@ registerExtension('esp32', function (ctx) {
                 { type: 'field_input', name: 'VAR', text: 'led' },
                 { type: 'field_number', name: 'PIN', value: 2, min: 0, max: 39, precision: 1 },
                 { type: 'field_dropdown', name: 'MODE', options: [[t('blkopt_esp32_out'), 'OUT'], [t('blkopt_esp32_in'), 'IN']] },
-            ], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: 'led = machine.Pin(2, machine.Pin.OUT)' },
+                { type: 'field_dropdown', name: 'PULL', options: [[t('blkopt_pull_none'), 'NONE'], [t('blkopt_pull_up'), 'PULL_UP'], [t('blkopt_pull_down'), 'PULL_DOWN']] },
+            ], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: 'button = machine.Pin(4, machine.Pin.IN, machine.Pin.PULL_UP)' },
             { type: 'esp32_pin_value_set', message0: t('blk_esp32_pin_prefix') + ' %1 ' + t('blk_esp32_set_value') + ' %2', args0: [
                 { type: 'field_input', name: 'VAR', text: 'led' },
                 { type: 'field_dropdown', name: 'VALUE', options: [[t('blkopt_esp32_high'), '1'], [t('blkopt_esp32_low'), '0']] },
@@ -60,7 +61,7 @@ registerExtension('esp32', function (ctx) {
     // ===================== ГЕНЕРАТОРИ КОДУ =====================
     PY['esp32_import_machine'] = () => 'import machine\n';
     PY['esp32_import_time'] = () => 'import time\n';
-    PY['esp32_pin_setup'] = b => `${ident(b, 'VAR', 'led')} = machine.Pin(${b.getFieldValue('PIN') || 0}, machine.Pin.${b.getFieldValue('MODE') || 'OUT'})\n`;
+    PY['esp32_pin_setup'] = b => `${ident(b, 'VAR', 'led')} = machine.Pin(${b.getFieldValue('PIN') || 0}, machine.Pin.${b.getFieldValue('MODE') || 'OUT'}${(b.getFieldValue('PULL') && b.getFieldValue('PULL') !== 'NONE' ? ', machine.Pin.' + b.getFieldValue('PULL') : '')})\n`;
     PY['esp32_pin_value_set'] = b => `${ident(b, 'VAR', 'led')}.value(${b.getFieldValue('VALUE')})\n`;
     PY['esp32_pin_toggle'] = b => `${ident(b, 'VAR', 'led')}.toggle()\n`;
     PY['esp32_pin_value_get'] = b => [`${ident(b, 'VAR', 'button')}.value()`, 0];
@@ -77,8 +78,8 @@ registerExtension('esp32', function (ctx) {
             let m;
             if (text === 'import machine') return { xml: '<block type="esp32_import_machine"></block>', nextIdx: idx + 1 };
             if (text === 'import time') return { xml: '<block type="esp32_import_time"></block>', nextIdx: idx + 1 };
-            m = text.match(/^([A-Za-z_]\w*) = machine\.Pin\((\d+), machine\.Pin\.(OUT|IN)\)$/);
-            if (m) return { xml: `<block type="esp32_pin_setup"><field name="VAR">${m[1]}</field><field name="PIN">${m[2]}</field><field name="MODE">${m[3]}</field></block>`, nextIdx: idx + 1 };
+            m = text.match(/^([A-Za-z_]\w*) = machine\.Pin\((\d+), machine\.Pin\.(OUT|IN)(?:, (?:pull=)?machine\.Pin\.(PULL_UP|PULL_DOWN))?\)$/);
+            if (m) return { xml: `<block type="esp32_pin_setup"><field name="VAR">${m[1]}</field><field name="PIN">${m[2]}</field><field name="MODE">${m[3]}</field><field name="PULL">${m[4] || 'NONE'}</field></block>`, nextIdx: idx + 1 };
             m = text.match(/^([A-Za-z_]\w*)\.value\((0|1)\)$/);
             if (m) return { xml: `<block type="esp32_pin_value_set"><field name="VAR">${m[1]}</field><field name="VALUE">${m[2]}</field></block>`, nextIdx: idx + 1 };
             m = text.match(/^([A-Za-z_]\w*)\.toggle\(\)$/);

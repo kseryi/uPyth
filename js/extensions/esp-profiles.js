@@ -37,8 +37,9 @@
             { type: pre + 'pin_setup', message0: t('blk_esp_pin_setup'), colour,
               args0: [{ type: 'field_input', name: 'VAR', text: 'led' },
                       { type: 'field_dropdown', name: 'PIN', options: pinOpts },
-                      { type: 'field_dropdown', name: 'MODE', options: [['OUT', 'OUT'], ['IN', 'IN']] }],
-              previousStatement: null, nextStatement: null, tooltip: 'machine.Pin(pin, mode)' },
+                      { type: 'field_dropdown', name: 'MODE', options: [['OUT', 'OUT'], ['IN', 'IN']] },
+                      { type: 'field_dropdown', name: 'PULL', options: [[t('blkopt_pull_none'), 'NONE'], [t('blkopt_pull_up'), 'PULL_UP'], [t('blkopt_pull_down'), 'PULL_DOWN']] }],
+              previousStatement: null, nextStatement: null, tooltip: 'machine.Pin(pin, mode, pull)' },
             { type: pre + 'pin_value_set', message0: '%1 .value( %2 )', colour,
               args0: [{ type: 'field_input', name: 'VAR', text: 'led' },
                       { type: 'field_dropdown', name: 'VALUE', options: [['1', '1'], ['0', '0']] }],
@@ -66,9 +67,9 @@
             window.UpyHooks.on('lineRecognizer', function (text, idx) {
                 if (!window.UPY_CURRENT_MCU || window.UPY_CURRENT_MCU() !== profile.id) return null;
                 const s = String(text).trim();
-                let m = s.match(/^(\w+)\s*=\s*(?:machine\.)?Pin\((\d+)(?:\s*,\s*(?:machine\.)?Pin\.(OUT|IN))?\)$/);
+                let m = s.match(/^(\w+)\s*=\s*(?:machine\.)?Pin\((\d+)(?:\s*,\s*(?:machine\.)?Pin\.(OUT|IN)(?:\s*,\s*(?:pull\s*=\s*)?(?:machine\.)?Pin\.(PULL_UP|PULL_DOWN))?)?\)$/);
                 if (m && validPin(profile, Number(m[2]))) {
-                    return { xml: `<block type="${pre}pin_setup"><field name="VAR">${m[1]}</field><field name="PIN">${m[2]}</field><field name="MODE">${m[3] || 'OUT'}</field></block>`, nextIdx: idx + 1 };
+                    return { xml: `<block type="${pre}pin_setup"><field name="VAR">${m[1]}</field><field name="PIN">${m[2]}</field><field name="MODE">${m[3] || 'OUT'}</field><field name="PULL">${m[4] || 'NONE'}</field></block>`, nextIdx: idx + 1 };
                 }
                 m = s.match(/^(\w+)\.value\((0|1)\)$/);
                 if (m) return { xml: `<block type="${pre}pin_value_set"><field name="VAR">${m[1]}</field><field name="VALUE">${m[2]}</field></block>`, nextIdx: idx + 1 };
@@ -91,7 +92,7 @@
                 return null;
             });
         }
-        PY[pre + 'pin_setup'] = b => `${b.getFieldValue('VAR') || 'led'} = machine.Pin(${b.getFieldValue('PIN') || 0}, machine.Pin.${b.getFieldValue('MODE') || 'OUT'})\n`;
+        PY[pre + 'pin_setup'] = b => `${b.getFieldValue('VAR') || 'led'} = machine.Pin(${b.getFieldValue('PIN') || 0}, machine.Pin.${b.getFieldValue('MODE') || 'OUT'}${(b.getFieldValue('PULL') && b.getFieldValue('PULL') !== 'NONE' ? ', machine.Pin.' + b.getFieldValue('PULL') : '')})\n`;
         PY[pre + 'pin_value_set'] = b => `${b.getFieldValue('VAR') || 'led'}.value(${b.getFieldValue('VALUE') || 0})\n`;
         PY[pre + 'pin_toggle'] = b => `${b.getFieldValue('VAR') || 'led'}.toggle()\n`;
         PY[pre + 'pin_value_get'] = b => [`${b.getFieldValue('VAR') || 'button'}.value()`, 0];

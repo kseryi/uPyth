@@ -380,8 +380,9 @@ registerExtension('pico', function (ctx) {
         { type: "pico_pin_setup", message0: t('blk_pico_pin_setup'), args0: [
             { type: "field_input", name: "VAR", text: "led" },
             { type: "field_number", name: "PIN", value: 25, min: 0, max: 28, precision: 1 },
-            { type: "field_dropdown", name: "MODE", options: [[t('blkopt_pico_out'), "OUT"], [t('blkopt_pico_in'), "IN"]] }
-        ], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "led = machine.Pin(25, machine.Pin.OUT)" },
+            { type: "field_dropdown", name: "MODE", options: [[t('blkopt_pico_out'), "OUT"], [t('blkopt_pico_in'), "IN"]] },
+            { type: "field_dropdown", name: "PULL", options: [[t("blkopt_pull_none"), "NONE"], [t("blkopt_pull_up"), "PULL_UP"], [t("blkopt_pull_down"), "PULL_DOWN"]] }
+        ], previousStatement: null, nextStatement: null, colour: COLOUR, tooltip: "button = machine.Pin(14, machine.Pin.IN, machine.Pin.PULL_UP)" },
         // pico_pin_value_set / pico_pin_toggle / pico_pin_value_get —
         // визначені нижче ІМПЕРАТИВНО (не тут), з динамічним випадаючим
         // списком замість вільного тексту — той самий клас бага, що й у
@@ -453,7 +454,9 @@ registerExtension('pico', function (ctx) {
     PY['pico_pin_setup'] = block => {
         const pin = block.getFieldValue('PIN') || 0;
         const mode = block.getFieldValue('MODE') || 'OUT';
-        return `${ident(block, 'VAR', 'pin1')} = machine.Pin(${pin}, machine.Pin.${mode})\n`;
+        const pull = block.getFieldValue('PULL');
+        const pullArg = pull && pull !== 'NONE' ? `, machine.Pin.${pull}` : '';
+        return `${ident(block, 'VAR', 'pin1')} = machine.Pin(${pin}, machine.Pin.${mode}${pullArg})\n`;
     };
     PY['pico_pin_value_set'] = block => `${ident(block, 'VAR', 'led')}.value(${block.getFieldValue('VALUE')})\n`;
     PY['pico_pin_toggle'] = block => `${ident(block, 'VAR', 'led')}.toggle()\n`;
@@ -483,8 +486,8 @@ registerExtension('pico', function (ctx) {
         if (text === 'import time') return { xml: leaf('import_time', {}, idx).xml, nextIdx: idx + 1 };
 
         let m;
-        if ((m = text.match(/^(\w+)\s*=\s*machine\.Pin\(\s*(\d+)\s*,\s*machine\.Pin\.(OUT|IN)\s*\)$/i)))
-            return { xml: leaf('pico_pin_setup', { VAR: m[1], PIN: m[2], MODE: m[3].toUpperCase() }, idx).xml, nextIdx: idx + 1 };
+        if ((m = text.match(/^(\w+)\s*=\s*machine\.Pin\(\s*(\d+)\s*,\s*machine\.Pin\.(OUT|IN)(?:\s*,\s*(?:pull\s*=\s*)?machine\.Pin\.(PULL_UP|PULL_DOWN))?\s*\)$/i)))
+            return { xml: leaf('pico_pin_setup', { VAR: m[1], PIN: m[2], MODE: m[3].toUpperCase(), PULL: m[4] ? m[4].toUpperCase() : 'NONE' }, idx).xml, nextIdx: idx + 1 };
         if ((m = text.match(/^(\w+)\.value\(\s*(0|1)\s*\)$/)))
             return { xml: leaf('pico_pin_value_set', { VAR: m[1], VALUE: m[2] }, idx).xml, nextIdx: idx + 1 };
         if ((m = text.match(/^(\w+)\.toggle\(\)$/)))
