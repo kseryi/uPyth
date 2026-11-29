@@ -7,13 +7,13 @@ const path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const ext = read('js/extensions.js');
 
-// Витягуємо функцію librariesFromImports з файлу і виконуємо її в ізольованому контексті
-const start = ext.indexOf('function librariesFromImports(code) {');
-const end = ext.indexOf('\n}\n', start) + 3;
-const librariesFromImports = new Function(ext.slice(start, end).replace('function librariesFromImports', 'return function librariesFromImports').replace(/\n}\n$/, '\n};') + '')
-    ;
+// Витягуємо розбір імпортів з файлу і виконуємо в ізольованому контексті (з каталогом бібліотек)
+const win = {};
+new Function('window', read('js/extensions/pico-catalog.js'))(win);
+const start = ext.indexOf('let _importModuleMap');
+const end = ext.indexOf('\n}\n', ext.indexOf('function librariesFromImports(code) {')) + 3;
 const IMPORT_LIBRARY_MAP_SRC = ext.slice(ext.indexOf('const IMPORT_LIBRARY_MAP'), ext.indexOf(';', ext.indexOf('const IMPORT_LIBRARY_MAP')) + 1);
-const fn = new Function(IMPORT_LIBRARY_MAP_SRC + '\n' + ext.slice(start, end) + '\nreturn librariesFromImports;')();
+const fn = new Function('window', IMPORT_LIBRARY_MAP_SRC + '\n' + ext.slice(start, end) + '\nreturn librariesFromImports;')(win);
 
 test('import ssd1306 і import dht → бібліотеки ssd1306 і dht', () => {
     const ids = fn('import machine\nimport ssd1306\nimport dht\n');
@@ -44,4 +44,21 @@ test('вибір бібліотек фільтрує за плату і врах
 
 test('стандарт — Raspberry Pi Pico, якщо плата не вибрана', () => {
     assert.ok(ext.includes("if (!board) { if (window.enableModule) await window.enableModule('pico'); board = 'pico'; }"));
+});
+
+test('орієнтир — import: бібліотеки з каталогу за іменем файлу (stepper, bmp280, st7789py, umqtt.simple, servo)', () => {
+    const ids = fn('import stepper\nimport bmp280\nimport st7789py\nfrom umqtt.simple import MQTTClient\nimport servo\n');
+    for (const id of ['stepper', 'bmp280', 'st7789', 'umqtt_simple', 'servo']) assert.ok(ids.includes(id), id + ': ' + ids.join(','));
+});
+
+test('machine.I2C(...) без окремого імпорту → I2C', () => {
+    assert.ok(fn('import machine\ni2c = machine.I2C(0, sda=machine.Pin(0), scl=machine.Pin(1))\n').includes('i2c'));
+    assert.ok(fn('import machine\ni2c = machine.SoftI2C(scl=machine.Pin(5), sda=machine.Pin(4))\n').includes('i2c'));
+});
+
+test('syncLibrariesToDevice бере бібліотеки з import у коді, незалежно від вибраних плиток', () => {
+    const pico = read('js/extensions/pico.js');
+    const i = pico.indexOf('async function syncLibrariesToDevice');
+    const body = pico.slice(i, i + 1500);
+    assert.ok(body.includes('librariesFromImports(code)') && body.includes('concat(moduleLibsUsedInCode(code), imported)'));
 });
