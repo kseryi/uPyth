@@ -93,3 +93,17 @@ test('статус уроків: показ залежить від статус
     assert.equal(drafts.lessonVisible({ status: 'drafft' }), false, 'помилка в написанні — прихований');
     assert.equal(drafts.lessonStatus({ status: 'drafft' }), 'hidden');
 });
+
+test('icon уроку (якщо задано) існує; уроки категорії «Приклади» мають власну іконку', () => {
+    for (const l of CAT.lessons) {
+        if (l.icon) assert.ok(fs.existsSync(path.join(root, l.icon)), l.id + ': немає іконки ' + l.icon);
+        if (l.category === 'examples') assert.ok(l.icon, l.id + ': у «Приклади» іконку задають вручну (поле icon)');
+    }
+});
+
+test('lessons.js передає icon/iconWide уроку на плитку і показує board_*.svg широкими', () => {
+    const ls = read('js/lessons.js');
+    assert.match(ls, /icon: l\.icon, iconWide: !!l\.iconWide/);
+    assert.match(ls, /icon\.src = lesson\.icon \|\| group\.icon/);
+    assert.match(ls, /board_\[\^\/\]\*\\\.svg/);
+});
