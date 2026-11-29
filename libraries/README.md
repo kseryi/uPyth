@@ -23,6 +23,7 @@ localStorage браузера чи з інтернету під час робо�
 | bmp280        | `bmp280.py`              | dafvid/micropython-bmp280, `bmp280.py`                                                          | MIT                     |
 | pca9685       | `pca9685.py`             | adafruit/micropython-adafruit-pca9685, `pca9685.py`                                             | MIT                     |
 | stepper       | `stepper.py`             | adafruit/micropython-adafruit-pca9685, `stepper.py`                                             | MIT                     |
+| servo         | `servo.py`               | власний код (кути + безперервне обертання)                                                      | MIT                     |
 | waveshareMD   | `waveshareMD.py`         | власний код; розводка каналів PCA9685 за платою Waveshare Pico Motor Driver                    | власний код (проєкт)    |
 
 Ліцензії перевірено за файлом LICENSE відповідного репозиторію. У файлах драйверів ліцензійних
