@@ -25,6 +25,7 @@ MAPPING = [
     ("bmp280", "bmp280.py"),
     ("pca9685", "pca9685.py"),
     ("stepper", "stepper.py"),
+    ("servo", "servo.py"),
     ("sdcard", "sdcard.py"),
     ("waveshareMD", "waveshareMD.py"),
     ("webserver", "webserver.py"),
