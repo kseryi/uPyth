@@ -56,9 +56,10 @@ test('machine.I2C(...) без окремого імпорту → I2C', () => {
     assert.ok(fn('import machine\ni2c = machine.SoftI2C(scl=machine.Pin(5), sda=machine.Pin(4))\n').includes('i2c'));
 });
 
-test('syncLibrariesToDevice бере бібліотеки з import у коді, незалежно від вибраних плиток', () => {
+test('syncLibrariesToDevice бере лише бібліотеки з import у коді (вибрані плитки без import не завантажуються)', () => {
     const pico = read('js/extensions/pico.js');
     const i = pico.indexOf('async function syncLibrariesToDevice');
     const body = pico.slice(i, i + 1500);
-    assert.ok(body.includes('librariesFromImports(code)') && body.includes('concat(moduleLibsUsedInCode(code), imported)'));
+    assert.ok(body.includes('librariesFromImports(code)') && body.includes('withDependencies(moduleLibsUsedInCode(code).concat(imported))') && !body.includes('getSelectedLibraryIds'),
+        'на плату — лише імпортовані бібліотеки, без вибраних плиток');
 });

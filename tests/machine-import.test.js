@@ -173,7 +173,7 @@ test('LCD-блоки спільні: один тип для обох плат; �
     const pico = readPicoSource();
     assert.match(pico, /LIB_MODULES\['lcd1602'\] = \{ categoryXml: window\.MachineImport\.lcdCategoryXml\(\)/);
     assert.ok(!/lcd_shared/.test(pico), 'тимчасовий механізм lcd_shared має бути прибраний');
-    assert.match(pico, /withDependencies\(getSelectedLibraryIds\(\)\.concat\(moduleLibsUsedInCode/);
+    assert.match(pico, /withDependencies\(moduleLibsUsedInCode\(code\)\.concat\(imported/);
 });
 
 test('порядок полів: змінна LCD першою, далі опис (lcd_clear, lcd_putstr)', () => {
