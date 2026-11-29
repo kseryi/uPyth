@@ -167,6 +167,8 @@
         const model = current && current.model ? current.model : { titles: {}, theory: {} };
         const dom = Blockly.Xml.workspaceToDom(workspace);
         if (typeof window.augmentProjectDom === 'function') window.augmentProjectDom(dom);
+        // Додаткові частини проєкту (сторінка index.htm і style.css з редактора HTML) — так само, як у «Save .xml»
+        if (typeof UpyHooks !== 'undefined') UpyHooks.emit('projectSave', dom);
         Array.from(dom.getElementsByTagName('theory')).forEach(n => n.parentNode.removeChild(n));
         const board = (window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU()) || 'pico';
         if (window.addBoardToDom) window.addBoardToDom(dom);
