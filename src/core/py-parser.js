@@ -1107,7 +1107,7 @@ function parseOneStatementCore(lines, idx, indent) {
     if (text === 'continue') return leaf('controls_flow_statements', { FLOW: 'CONTINUE' }, idx);
 
     if ((m = text.match(/^(\w+)\s*=\s*turtle\.Turtle\(\)$/))) return leaf('create_turtle', { NAME: m[1] }, idx);
-    if ((m = text.match(/^\w+\.speed\((.+)\)$/))) return leafWithValue('set_speed', { NAME: currentTurtleName }, { SPEED: m[1] }, idx);
+    if ((m = text.match(/^(\w+)\.speed\((.+)\)$/)) && !(window.UPY_SERVO_NAMES && window.UPY_SERVO_NAMES[m[1]])) { m = [m[0], m[2]]; return leafWithValue('set_speed', { NAME: currentTurtleName }, { SPEED: m[1] }, idx); }
     if ((m = text.match(/^\w+\.forward\((.+)\)$/))) return leafWithValue('t_forward', {}, { DIST: m[1] }, idx);
     if ((m = text.match(/^\w+\.backward\((.+)\)$/))) return leafWithValue('t_backward', {}, { DIST: m[1] }, idx);
     if ((m = text.match(/^\w+\.left\((.+)\)$/))) return leafWithValue('t_left', {}, { ANGLE: m[1] }, idx);
