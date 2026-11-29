@@ -1,5 +1,8 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Fix — only imported libraries are uploaded to the board
+- Upload used to copy every ticked library tile (tiles stay ticked from earlier lessons) plus the imported ones, so unneeded libraries landed on the board. Now only libraries the code actually imports (and their dependencies) are uploaded; ticked tiles without an `import` are skipped.
+
 # Fix — lesson ZIP now keeps the web page (index.htm + style.css)
 - "Save lesson ZIP" did not run the `projectSave` hook, so the HTML page from the page editor (Wi-Fi lessons) was lost; the plain project `.xml` kept it. Now the page and style are written into `lesson.xml` and restored when the lesson ZIP or a published lesson is opened.
 - Tests: `tests/lesson-zip-page.test.js`.
