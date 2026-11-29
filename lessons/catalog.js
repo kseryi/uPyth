@@ -10,6 +10,12 @@
  *
  * Урок може мати needs: 'pico-w' — потрібна плата Pico W (плитка з її зображенням і позначкою; варіанти описані в variants категорії).
  *
+ * icon — (необов'язково) власна іконка плитки уроку, шлях до svg/png, наприклад 'assets/icons/turtle.svg',
+ *        'assets/icons/board_rpi_pico.svg' (іконки плат board_*.svg автоматично показуються широкими) або
+ *        'assets/icons/sn_dht.svg'. Без icon плитка бере іконку категорії. Для категорії «Приклади»
+ *        (examples) іконку задають вручну для кожного уроку — інакше всі плитки матимуть черепашку.
+ *        Якщо іконка нестандартної пропорції (широка), додайте iconWide: true.
+ *
  * status — стан уроку (обов'язкове поле):
  *   'published' — показується всім;
  *   'draft'     — лише за адресою index.htm?drafts=1, з позначкою «чернетка» (урок на перевірці);
@@ -34,6 +40,7 @@ window.LESSON_CATALOG = {
             id: 'turtle-square',
             category: 'examples',
             status: 'published',
+            icon: 'assets/icons/turtle.svg',
             title: { uk: 'Квадрат за допомогою черепашки', en: 'Drawing a square with a turtle' },
             description: { uk: 'Перший малюнок: квадрат і цикл.', en: 'First drawing: a square and a loop.' },
             file: 'lessons/examples/turtle-square.zip',
@@ -737,11 +744,12 @@ window.LESSON_CATALOG = {
         },
         {
             id: 'pico-blink',
-            category: 'pico',
+            category: 'examples',
             status: 'published',
+            icon: 'assets/icons/board_rpi_pico.svg',
             title: { uk: "Світлодіод на Raspberry Pi Pico", en: "LED on Raspberry Pi Pico" },
             description: { uk: "Мигання вбудованого світлодіода.", en: "Blinking the onboard LED." },
-            file: 'lessons/pico/pico-blink.zip',
+            file: 'lessons/examples/pico-blink.zip',
         },
         {
             id: 'pico-01-led-blink',
