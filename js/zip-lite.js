@@ -3,8 +3,8 @@
  * Безпека: шляхи з '..', абсолютні шляхи і обратні слеші відхиляються; обмежені розміри. */
 (function (root) {
     const MAX_ENTRIES = 64;
-    const MAX_ENTRY_BYTES = 2 * 1024 * 1024;      // 2 МБ на файл
-    const MAX_TOTAL_BYTES = 8 * 1024 * 1024;      // 8 МБ на архів
+    const MAX_ENTRY_BYTES = 6 * 1024 * 1024;      // 6 МБ на файл (MD з картинкою 2 МБ у base64 ≈ 2,7 МБ)
+    const MAX_TOTAL_BYTES = 16 * 1024 * 1024;     // 16 МБ на архів
 
     const CRC_TABLE = (() => {
         const t = new Uint32Array(256);

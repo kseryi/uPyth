@@ -68,7 +68,7 @@ function buildLessonGroups() {
         variants: c.variants || {},
         title: c.title,
         lessons: lessons.filter(l => l.category === c.id && lessonVisible(l)).map(l => ({
-            id: l.id, title: l.title, description: l.description, path: l.file, icon: l.icon, needs: l.needs || '', status: lessonStatus(l),
+            id: l.id, title: l.title, description: l.description, path: l.file, icon: l.icon, iconWide: !!l.iconWide, needs: l.needs || '', status: lessonStatus(l),
         })),
     }));
 }
@@ -233,7 +233,10 @@ window.openLessonById = async function openLessonById(id) {
                         const icon = document.createElement('img');
                         icon.className = 'tile-icon';
                         icon.src = lesson.icon || group.icon;
-                        icon.width = 48; icon.height = 48;
+                        // іконки плат (board_*.svg) ширші за квадрат — показуємо їх без обрізання
+                        const wide = lesson.iconWide || /\/board_[^/]*\.svg$/.test(icon.src);
+                        if (wide) icon.classList.add('tile-icon-board');
+                        icon.width = wide ? 84 : 48; icon.height = 48;
                         icon.alt = '';
                         tile.appendChild(icon);
                     }
