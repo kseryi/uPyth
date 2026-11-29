@@ -754,42 +754,46 @@ window.LESSON_CATALOG = {
         {
             id: 'pico-01-led-blink',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "1. Мигання світлодіода", en: "1. Blinking an LED" },
             description: { uk: "Перша програма в електроніці — змусити світлодіод блимати.", en: "The first program in electronics is making an LED blink." },
-            file: 'lessons/pico/pico-01-led-blink.zip',
+            file: 'lessons/pico/1. Blinking an LED.zip',
         },
+
         {
             id: 'pico-15-button-led',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "2. Кнопка керує світлодіодом", en: "2. A button controls an LED" },
             description: { uk: "До цього часу пін був лише виходом.", en: "So far a pin was only an output." },
-            file: 'lessons/pico/pico-15-button-led.zip',
+            file: 'lessons/pico/2. A button controls an LED.zip',
         },
         {
             id: 'pico-16-press-counter',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "3. Лічильник натискань", en: "3. Press counter" },
             description: { uk: "Програма може пам'ятати значення між циклами.", en: "A program can remember a value between loop passes." },
-            file: 'lessons/pico/pico-16-press-counter.zip',
+            file: 'lessons/pico/3. Press counter.zip',
         },
+
+
+
         {
             id: 'pico-17-pwm-fade',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "4. Плавне світіння (ШІМ)", en: "4. Smooth fading (PWM)" },
             description: { uk: "Цифровий пін має лише два стани: 0 і 1.", en: "A digital pin has only two states: 0 and 1." },
-            file: 'lessons/pico/pico-17-pwm-fade.zip',
+            file: 'lessons/pico/4. Smooth fading (PWM).zip',
         },
         {
             id: 'pico-18-pot-brightness',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "5. Потенціометр регулює яскравість", en: "5. A potentiometer sets brightness" },
             description: { uk: "Потенціометр — змінний резистор: крутимо ручку — змінюється напруга на середньому виводі.", en: "A potentiometer is a variable resistor: turn the knob and the voltage at the middle pin changes." },
-            file: 'lessons/pico/pico-18-pot-brightness.zip',
+            file: 'lessons/pico/5. A potentiometer sets brightness.zip',
         },
         {
             id: 'pico-02-light-sensor',
@@ -850,10 +854,10 @@ window.LESSON_CATALOG = {
         {
             id: 'pico-03-ultrasonic',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "13. Ультразвуковий датчик відстані", en: "13. Ultrasonic distance sensor" },
             description: { uk: "Датчик HC-SR04 працює як кажан: випромінює короткий ультразвуковий імпульс (40 кГц), чекає на відлуння від перешкоди й вимірює…", en: "The HC-SR04 sensor works like a bat: it sends a short ultrasonic pulse (40 kHz), waits for the echo from an obstacle and…" },
-            file: 'lessons/pico/pico-03-ultrasonic.zip',
+            file: 'lessons/pico/13. Ultrasonic distance sensor.zip',
         },
         {
             id: 'pico-04-lcd-1602',
@@ -866,34 +870,34 @@ window.LESSON_CATALOG = {
         {
             id: 'pico-05-oled-ssd1306',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "15. OLED-дисплей SSD1306", en: "15. SSD1306 OLED display" },
             description: { uk: "OLED-дисплей 128×64 пікселів керується по шині I²C і живиться від 3.3 В.", en: "The 128×64 pixel OLED display is controlled over the I²C bus and powered from 3.3 V." },
-            file: 'lessons/pico/pico-05-oled-ssd1306.zip',
+            file: 'lessons/pico/15. SSD1306 OLED display.zip',
         },
         {
             id: 'pico-25-oled-animation',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "16. Анімація на OLED", en: "16. OLED animation" },
             description: { uk: "Анімація — це послідовність кадрів: малюємо картинку, показуємо, трохи чекаємо й малюємо наступну, трохи зсунуту.", en: "Animation is a sequence of frames: draw a picture, show it, wait a little and draw the next one, slightly shifted." },
-            file: 'lessons/pico/pico-25-oled-animation.zip',
+            file: 'lessons/pico/16. OLED animation.zip',
         },
         {
             id: 'pico-26-dice-oled',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "17. Електронний кубик", en: "17. Electronic dice" },
             description: { uk: "Підсумковий проєкт: кнопка «кидає кубик», а OLED-екран показує випадкове число від 1 до 6.", en: "A final project: a button \"rolls the die\" and the OLED screen shows a random number from 1 to 6." },
-            file: 'lessons/pico/pico-26-dice-oled.zip',
+            file: 'lessons/pico/17. Electronic dice.zip',
         },
         {
             id: 'pico-07-dht11',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "18. Датчик температури й вологості DHT11", en: "18. DHT11 temperature and humidity sensor" },
             description: { uk: "DHT11 вимірює температуру повітря й відносну вологість.", en: "The DHT11 measures air temperature and relative humidity." },
-            file: 'lessons/pico/pico-07-dht11.zip',
+            file: 'lessons/pico/18. DHT11 temperature and humidity sensor.zip',
         },
         {
             id: 'pico-08-dht11-oled',
@@ -914,20 +918,36 @@ window.LESSON_CATALOG = {
         {
             id: 'pico-09-neopixel-8',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "21. NeoPixel: стрічка з 8 світлодіодів", en: "21. NeoPixel: a strip of 8 LEDs" },
             description: { uk: "NeoPixel (WS2812B) — це RGB-світлодіоди з вбудованою мікросхемою.", en: "NeoPixel (WS2812B) are RGB LEDs with a built-in chip." },
-            file: 'lessons/pico/pico-09-neopixel-8.zip',
+            file: 'lessons/pico/21. NeoPixel- a strip of 8 LEDs.zip',
         },
         {
             id: 'pico-23-neopixel-gradient',
             category: 'pico',
-            status: 'draft',
+            status: 'published',
             title: { uk: "22. NeoPixel: градієнт кольорів", en: "22. NeoPixel: a colour gradient" },
             description: { uk: "У уроці 9 ми запалювали один піксель.", en: "In lesson 9 we lit one pixel." },
-            file: 'lessons/pico/pico-23-neopixel-gradient.zip',
+            file: 'lessons/pico/22. NeoPixel- a colour gradient.zip',
         },
-        {
+       
+{
+            id: 'pico-24-web-toggle',
+            category: 'pico',
+            needs: 'pico-w',
+            status: 'published',
+            title: { uk: "24. Веб-сервер: перемикач світлодіода (Toggle)", en: "24. Web server: an LED toggle" },
+            description: { uk: "Веб-сервер: перемикач світлодіода (Toggle).", en: "Web server: an LED toggle" },
+            file: 'lessons/pico/27. Web server: an LED toggle.zip',
+        },
+
+
+
+
+
+
+ {
             id: 'pico-10-web-led',
             category: 'pico',
             needs: 'pico-w',
@@ -966,34 +986,34 @@ window.LESSON_CATALOG = {
         {
             id: 'esp32-01-led-blink',
             category: 'esp32',
-            status: 'draft',
+            status: 'published',
             title: { uk: "1. Мигання світлодіода", en: "1. Blinking an LED" },
             description: { uk: "Перша програма в електроніці — змусити світлодіод блимати.", en: "The first program in electronics is making an LED blink." },
-            file: 'lessons/esp32/esp32-01-led-blink.zip',
+            file: 'lessons/esp32/1. Blinking an LED.zip',
         },
         {
             id: 'esp32-15-button-led',
             category: 'esp32',
-            status: 'draft',
+            status: 'published',
             title: { uk: "2. Кнопка керує світлодіодом", en: "2. A button controls an LED" },
             description: { uk: "До цього часу пін був лише виходом.", en: "So far a pin was only an output." },
-            file: 'lessons/esp32/esp32-15-button-led.zip',
+            file: 'lessons/esp32/2. A button controls an LED.zip',
         },
         {
             id: 'esp32-16-press-counter',
             category: 'esp32',
-            status: 'draft',
+            status: 'published',
             title: { uk: "3. Лічильник натискань", en: "3. Press counter" },
             description: { uk: "Програма може пам'ятати значення між циклами.", en: "A program can remember a value between loop passes." },
-            file: 'lessons/esp32/esp32-16-press-counter.zip',
+            file: 'lessons/esp32/3. Press counter.zip',
         },
         {
             id: 'esp32-17-pwm-fade',
             category: 'esp32',
-            status: 'draft',
+            status: 'published',
             title: { uk: "4. Плавне світіння (ШІМ)", en: "4. Smooth fading (PWM)" },
             description: { uk: "Цифровий пін має лише два стани: 0 і 1.", en: "A digital pin has only two states: 0 and 1." },
-            file: 'lessons/esp32/esp32-17-pwm-fade.zip',
+            file: 'lessons/esp32/4. Smooth fading (PWM).zip',
         },
         {
             id: 'esp32-18-pot-brightness',
