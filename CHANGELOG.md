@@ -1,5 +1,11 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Feature — separate `servo` library; classic PWM blocks (all boards)
+- New bundled library `servo.py` (Pico/Pico W, ESP32, ESP8266): `servo.Servo(pin)` with `.angle(0..180)`, `.pulse_us(us)`, `.off()` for positional servos, and `servo.ContinuousServo(pin)` with `.speed(-100..100)`, `.stop()` for continuous-rotation servos (stop ≈ 1500 µs, full speed ≈ 1000 / 2000 µs; adjustable). It picks `duty_ns` / `duty_u16` / `duty` automatically, so it works on all MicroPython ports. The "servo" tile is now a bundled library with its own blocks ("Servo" category + `import servo`).
+- New generic PWM blocks (`pwm_create`, `pwm_freq`, `pwm_duty_u16`, `pwm_duty`, `pwm_deinit`) in the Pico, ESP32, ESP8266 and ESP-01 palettes. Code like `led = machine.PWM(machine.Pin(15))`, `led.freq(1000)`, `led.duty_u16(i)` (e.g. lesson "Smooth fading") is recognised as these blocks, not as "Servo". Recognition applies only to variables assigned from `machine.PWM(...)`.
+- The old servo blocks stay defined (old projects open) but are no longer in the palette and no longer hijack PWM code. `w.speed(..)` on a servo variable is no longer mistaken for the turtle `speed`.
+- Tests: `tests/servo-pwm.test.js`.
+
 # Change — larger images in lesson theory (MD)
 - The image limit in the theory editor is raised from 300 KB to 2 MB (PNG/JPEG and sanitized SVG). Zip package limits raised so the resulting Markdown fits: 6 MB per file (was 2 MB), 16 MB per archive (was 8 MB). Messages and hints (uk/en) updated. Tests: `tests/image-limits.test.js`.
 
