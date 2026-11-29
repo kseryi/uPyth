@@ -350,11 +350,12 @@ registerExtension('pico', function (ctx) {
         await ensurePicoLibrariesBundleLoaded();
         const codeEl = document.getElementById('code');
         const code = codeEl ? codeEl.value || '' : '';
-        // Орієнтир — import у коді: бібліотеку копіюємо на плату, навіть якщо плитку не вибрано
-        // і категорія блоків не показана. Лише ті, що підтримує поточна плата.
+        // Орієнтир — ЛИШЕ import у коді: копіюємо бібліотеки, які програма справді імпортує (і їхні залежності),
+        // навіть якщо плитку не вибрано; вибрані раніше плитки, яких код не імпортує, на плату не потрапляють.
+        // Лише ті, що підтримує поточна плата.
         const imported = (typeof window.librariesFromImports === 'function' ? window.librariesFromImports(code) : [])
             .filter(id => LIBRARY_BY_ID[id] && libBoards(LIBRARY_BY_ID[id]).includes(activeBoard()));
-        const ids = withDependencies(getSelectedLibraryIds().concat(moduleLibsUsedInCode(code), imported));
+        const ids = withDependencies(moduleLibsUsedInCode(code).concat(imported));
         for (const id of ids) {
             const lib = LIBRARY_BY_ID[id];
             if (!lib || lib.builtin) continue;
