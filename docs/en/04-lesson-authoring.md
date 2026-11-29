@@ -40,6 +40,10 @@ Categories: `examples`, `python_basics`, `turtle`, `tkinter`, `pico`, `esp32`, `
 A board category has `board` (image), `boardLabel` and optionally `variants`
 (e.g. for `pico-w` — a different image and caption).
 
+Tile icon: optional `icon` field in a lesson entry (`icon: 'assets/icons/board_rpi_pico.svg'`). Without it the tile
+uses the category icon. In the `examples` category the icon is set by hand for each lesson (otherwise every tile gets
+the turtle). Board icons `board_*.svg` are shown wide; for another wide icon add `iconWide: true`.
+
 Tile order = order of entries in `lessons` in the catalog.
 
 ## 3. Tools
