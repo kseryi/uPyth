@@ -349,7 +349,12 @@ registerExtension('pico', function (ctx) {
     async function syncLibrariesToDevice() {
         await ensurePicoLibrariesBundleLoaded();
         const codeEl = document.getElementById('code');
-        const ids = withDependencies(getSelectedLibraryIds().concat(moduleLibsUsedInCode(codeEl ? codeEl.value || '' : '')));
+        const code = codeEl ? codeEl.value || '' : '';
+        // Орієнтир — import у коді: бібліотеку копіюємо на плату, навіть якщо плитку не вибрано
+        // і категорія блоків не показана. Лише ті, що підтримує поточна плата.
+        const imported = (typeof window.librariesFromImports === 'function' ? window.librariesFromImports(code) : [])
+            .filter(id => LIBRARY_BY_ID[id] && libBoards(LIBRARY_BY_ID[id]).includes(activeBoard()));
+        const ids = withDependencies(getSelectedLibraryIds().concat(moduleLibsUsedInCode(code), imported));
         for (const id of ids) {
             const lib = LIBRARY_BY_ID[id];
             if (!lib || lib.builtin) continue;
