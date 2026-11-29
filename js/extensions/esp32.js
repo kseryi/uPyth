@@ -314,6 +314,7 @@ registerExtension('esp32', function (ctx) {
         <value name="SECONDS"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
     </block>
     <block type="esp32_adc_read"></block>
+    ${window.PwmBlocks ? window.PwmBlocks.blocksXml() : ''}
 </category>`,
         startBlocksXml: '<block type="esp32_import_machine"></block><block type="esp32_import_time"></block>',
         panel,

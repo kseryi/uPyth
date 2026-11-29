@@ -576,6 +576,7 @@ registerExtension('pico', function (ctx) {
         <value name="SECONDS"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
     </block>
     <block type="pico_adc_read"></block>
+    ${window.PwmBlocks ? window.PwmBlocks.blocksXml() : ''}
 </category>`,
         startBlocksXml:
             '<block type="import_machine"></block>' +

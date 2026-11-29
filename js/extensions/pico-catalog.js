@@ -24,7 +24,7 @@ window.PicoLibraryCatalog = { LIBRARY_CATALOG: [
             { id: 'hcsr04', name: 'hcsr04', filename: 'hcsr04.py', builtin: false, boards: ['pico', 'esp32', 'esp8266'], bundled: true, hasBlocks: true, icon: 'assets/icons/sn_hcsr04.svg', descKey: 'lib_desc_hcsr04' }
         ] },
         { category: 'motor', icon: 'assets/icons/motor.svg', nameKey: 'cat_motor', libs: [
-            { id: 'servo', name: 'servo', filename: null, builtin: true, boards: ['pico', 'esp32', 'esp8266'], hasBlocks: true, icon: 'assets/icons/servo.svg', descKey: 'lib_desc_servo' },
+            { id: 'servo', name: 'servo', filename: 'servo.py', builtin: false, bundled: true, boards: ['pico', 'esp32', 'esp8266'], hasBlocks: true, icon: 'assets/icons/servo.svg', descKey: 'lib_desc_servo' },
             { id: 'stepper', name: 'step / stepper', filename: 'stepper.py', builtin: false, boards: ['pico', 'esp32', 'esp8266'], bundled: true, icon: 'assets/icons/sn_stepper.svg', descKey: 'lib_desc_stepper' },
             { id: 'waveshareMD', name: 'waveshareMD', requires: ['pca9685'], filename: 'waveshareMD.py', builtin: false, boards: ['pico'], bundled: true, hasBlocks: true, moduleId: 'pico_motor', icon: 'assets/icons/sn_waveshareMD.svg', nameKey: 'lib_waveshare_md_name', descKey: 'lib_waveshare_md_desc' },
             { id: 'pca9685', name: 'pca9685', filename: 'pca9685.py', builtin: false, boards: ['pico', 'esp32', 'esp8266'], bundled: true, icon: 'assets/icons/sn_pca9685.svg', descKey: 'lib_desc_pca9685' }

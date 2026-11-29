@@ -158,7 +158,7 @@
                 startBlocksXml: '<block type="import_hcsr04"></block>'
             };
 
-            // ---------- servo (вбудований — через machine.PWM) ----------
+            // ---------- СТАРІ servo-блоки (лише для відкриття старих проєктів; у панелі їх більше немає) ----------
             Blockly.defineBlocksWithJsonArray([
                 { type: "servo_attach", message0: t('blk_servo_attach'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }, { type: "field_number", name: "PIN", value: 15, min: 0, max: 28, precision: 1 }], previousStatement: null, nextStatement: null, colour: '#a855f7', tooltip: "servo1 = machine.PWM(machine.Pin(15))" },
                 { type: "servo_set_freq", message0: t('blk_servo_set_freq'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }, { type: "field_number", name: "HZ", value: 50, min: 1, precision: 1 }], previousStatement: null, nextStatement: null, colour: '#a855f7', tooltip: t('blktip_servo_set_freq') },
@@ -171,11 +171,58 @@
                 const angle = valueToCode(b, 'ANGLE', '0');
                 return `${v}.duty_u16(int(1638 + (${angle}) / 180 * 6553))\n`;
             };
+
+            // ---------- servo: бібліотека servo.py (кути + безперервне обертання) ----------
+            const SV = '#a855f7';
+            Blockly.defineBlocksWithJsonArray([
+                { type: "import_servo", message0: "import servo", previousStatement: null, nextStatement: null, colour: SV, tooltip: t('blktip_import_servo') },
+                { type: "servo_create", message0: t('blk_servo_create'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }, { type: "field_number", name: "PIN", value: 15, min: 0, max: 48, precision: 1 }], previousStatement: null, nextStatement: null, colour: SV, inputsInline: true, tooltip: 'servo1 = servo.Servo(15)' },
+                { type: "servo_angle", message0: t('blk_servo_angle'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }, { type: "input_value", name: "ANGLE", check: "Number" }], previousStatement: null, nextStatement: null, colour: SV, inputsInline: true, tooltip: 'servo1.angle(90)' },
+                { type: "servo_pulse", message0: t('blk_servo_pulse'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }, { type: "input_value", name: "US", check: "Number" }], previousStatement: null, nextStatement: null, colour: SV, inputsInline: true, tooltip: 'servo1.pulse_us(1500)' },
+                { type: "servo_off", message0: t('blk_servo_off'), args0: [{ type: "field_input", name: "VAR", text: "servo1" }], previousStatement: null, nextStatement: null, colour: SV, tooltip: 'servo1.off()' },
+                { type: "cservo_create", message0: t('blk_cservo_create'), args0: [{ type: "field_input", name: "VAR", text: "wheel" }, { type: "field_number", name: "PIN", value: 14, min: 0, max: 48, precision: 1 }], previousStatement: null, nextStatement: null, colour: SV, inputsInline: true, tooltip: 'wheel = servo.ContinuousServo(14)' },
+                { type: "cservo_speed", message0: t('blk_cservo_speed'), args0: [{ type: "field_input", name: "VAR", text: "wheel" }, { type: "input_value", name: "SPEED", check: "Number" }], previousStatement: null, nextStatement: null, colour: SV, inputsInline: true, tooltip: t('blktip_cservo_speed') },
+                { type: "cservo_stop", message0: t('blk_cservo_stop'), args0: [{ type: "field_input", name: "VAR", text: "wheel" }], previousStatement: null, nextStatement: null, colour: SV, tooltip: 'wheel.stop()' }
+            ]);
+            PY['import_servo'] = () => 'import servo\n';
+            PY['servo_create'] = b => `${ident(b, 'VAR', 'servo1')} = servo.Servo(${b.getFieldValue('PIN')})\n`;
+            PY['servo_angle'] = b => `${ident(b, 'VAR', 'servo1')}.angle(${valueToCode(b, 'ANGLE', '90')})\n`;
+            PY['servo_pulse'] = b => `${ident(b, 'VAR', 'servo1')}.pulse_us(${valueToCode(b, 'US', '1500')})\n`;
+            PY['servo_off'] = b => `${ident(b, 'VAR', 'servo1')}.off()\n`;
+            PY['cservo_create'] = b => `${ident(b, 'VAR', 'wheel')} = servo.ContinuousServo(${b.getFieldValue('PIN')})\n`;
+            PY['cservo_speed'] = b => `${ident(b, 'VAR', 'wheel')}.speed(${valueToCode(b, 'SPEED', '0')})\n`;
+            PY['cservo_stop'] = b => `${ident(b, 'VAR', 'wheel')}.stop()\n`;
+            const num = (type, name, v) => `<block type="${type}"><value name="${name}"><shadow type="math_number"><field name="NUM">${v}</field></shadow></value></block>`;
             LIB_MODULES['servo'] = {
-                colour: '#a855f7',
-                categoryXml: `<category name="Servo" colour="#a855f7"><block type="servo_attach"></block><block type="servo_set_freq"></block><block type="servo_set_angle"><value name="ANGLE"><shadow type="math_number"><field name="NUM">90</field></shadow></value></block></category>`,
-                startBlocksXml: '' // використовує тільки machine (вже підключається окремим Start-блоком import_machine)
+                colour: SV,
+                categoryXml: `<category name="${escapeXml(t('blkcat_servo'))}" colour="${SV}"><block type="servo_create"></block>${num('servo_angle', 'ANGLE', 90)}${num('servo_pulse', 'US', 1500)}<block type="servo_off"></block><block type="cservo_create"></block>${num('cservo_speed', 'SPEED', 50)}<block type="cservo_stop"></block></category>`,
+                startBlocksXml: '<block type="import_servo"></block>'
             };
+            // Розпізнавачі servo — на будь-якій платі; методи angle/speed/... лише для змінних,
+            // яким у коді присвоєно servo.Servo(...) / servo.ContinuousServo(...) (щоб не чіпати чужі об'єкти).
+            if (!window.__servoRecognizerRegistered) { window.__servoRecognizerRegistered = true;
+                let svNames = {};
+                UpyHooks.on('parseStart', function (code) {
+                    svNames = {}; window.UPY_SERVO_NAMES = svNames;
+                    String(code || '').split('\n').forEach(line => {
+                        const m = line.match(/^\s*(\w+)\s*=\s*servo\.(Servo|ContinuousServo)\(/);
+                        if (m) svNames[m[1]] = m[2];
+                    });
+                });
+                UpyHooks.prepend('lineRecognizer', function (text, idx) {
+                    let m;
+                    if (text === 'import servo') return { xml: leaf('import_servo', {}, idx).xml, nextIdx: idx + 1 };
+                    if ((m = text.match(/^(\w+)\s*=\s*servo\.Servo\(\s*(\d+)\s*\)$/))) return { xml: leaf('servo_create', { VAR: m[1], PIN: m[2] }, idx).xml, nextIdx: idx + 1 };
+                    if ((m = text.match(/^(\w+)\s*=\s*servo\.ContinuousServo\(\s*(\d+)\s*\)$/))) return { xml: leaf('cservo_create', { VAR: m[1], PIN: m[2] }, idx).xml, nextIdx: idx + 1 };
+                    if ((m = text.match(/^(\w+)\.(angle|pulse_us|speed)\((.+)\)$/)) && svNames[m[1]]) {
+                        const map = { angle: ['servo_angle', 'ANGLE', 'Servo'], pulse_us: ['servo_pulse', 'US', 'Servo'], speed: ['cservo_speed', 'SPEED', 'ContinuousServo'] }[m[2]];
+                        if (map[2] === svNames[m[1]]) return { xml: leafWithValue(map[0], { VAR: m[1] }, { [map[1]]: m[3] }, idx).xml, nextIdx: idx + 1 };
+                    }
+                    if ((m = text.match(/^(\w+)\.off\(\)$/)) && svNames[m[1]] === 'Servo') return { xml: leaf('servo_off', { VAR: m[1] }, idx).xml, nextIdx: idx + 1 };
+                    if ((m = text.match(/^(\w+)\.stop\(\)$/)) && svNames[m[1]] === 'ContinuousServo') return { xml: leaf('cservo_stop', { VAR: m[1] }, idx).xml, nextIdx: idx + 1 };
+                    return null;
+                });
+            }
 
             // ---------- Import-блоки для бібліотек (кожен — 1 рядок Python) ----------
             Blockly.defineBlocksWithJsonArray([
@@ -208,14 +255,6 @@
                 // ---- hcsr04 ----
                 if ((m = text.match(/^(\w+)\s*=\s*hcsr04\.HCSR04\(\s*trigger_pin=(\d+)\s*,\s*echo_pin=(\d+)\s*\)$/)))
                     return { xml: leaf('hcsr04_create', { VAR: m[1], TRIG: m[2], ECHO: m[3] }, idx).xml, nextIdx: idx + 1 };
-                // ---- servo ----
-                if ((m = text.match(/^(\w+)\s*=\s*machine\.PWM\(\s*machine\.Pin\((\d+)\)\s*\)$/)))
-                    return { xml: leaf('servo_attach', { VAR: m[1], PIN: m[2] }, idx).xml, nextIdx: idx + 1 };
-                if ((m = text.match(/^(\w+)\.freq\((\d+)\)$/)))
-                    return { xml: leaf('servo_set_freq', { VAR: m[1], HZ: m[2] }, idx).xml, nextIdx: idx + 1 };
-                if ((m = text.match(/^(\w+)\.duty_u16\(int\(1638 \+ \((.+)\) \/ 180 \* 6553\)\)$/)))
-                    return { xml: leafWithValue('servo_set_angle', { VAR: m[1] }, { ANGLE: m[2] }, idx).xml, nextIdx: idx + 1 };
-
                 return null;
             }); }
 

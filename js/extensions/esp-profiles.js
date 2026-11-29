@@ -99,7 +99,7 @@
         PY[pre + 'sleep'] = b => `time.sleep(${valueToCode(b, 'SECONDS', '1')})\n`;
         if (profile.adc) PY[pre + 'adc_read'] = () => ['machine.ADC(0).read()', 0];
         return `<category name="${profile.tag}" colour="${colour}">` +
-            cat.map(k => `<block type="${pre + k}"></block>`).join('') + '</category>';
+            cat.map(k => `<block type="${pre + k}"></block>`).join('') + (window.PwmBlocks ? window.PwmBlocks.blocksXml() : '') + '</category>';
     }
 
 
