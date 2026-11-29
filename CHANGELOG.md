@@ -1,5 +1,11 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Fix — libraries follow the Python `import` (blocks and upload to the board)
+- The import in the Python code is now the single reference. Module→library mapping is built from the catalog (file names: `stepper`, `bmp280`, `st7789py`, `umqtt.simple`, `servo`, …) plus aliases; `machine.I2C(...)` / `SoftI2C(...)` also enables I2C even without `from machine import I2C`.
+- Upload to the board (`syncLibrariesToDevice`) copies every library imported in the code, even if its tile is not ticked and its block category is hidden (only those supported by the current board; dependencies included).
+- After loading a lesson or project, libraries are also detected from the generated Python code and from `raw_python_line` blocks (previously only import blocks were scanned), so blocks/categories open reliably.
+- Tests: `tests/import-autoenable.test.js` extended.
+
 # Feature — separate `servo` library; classic PWM blocks (all boards)
 - New bundled library `servo.py` (Pico/Pico W, ESP32, ESP8266): `servo.Servo(pin)` with `.angle(0..180)`, `.pulse_us(us)`, `.off()` for positional servos, and `servo.ContinuousServo(pin)` with `.speed(-100..100)`, `.stop()` for continuous-rotation servos (stop ≈ 1500 µs, full speed ≈ 1000 / 2000 µs; adjustable). It picks `duty_ns` / `duty_u16` / `duty` automatically, so it works on all MicroPython ports. The "servo" tile is now a bundled library with its own blocks ("Servo" category + `import servo`).
 - New generic PWM blocks (`pwm_create`, `pwm_freq`, `pwm_duty_u16`, `pwm_duty`, `pwm_deinit`) in the Pico, ESP32, ESP8266 and ESP-01 palettes. Code like `led = machine.PWM(machine.Pin(15))`, `led.freq(1000)`, `led.duty_u16(i)` (e.g. lesson "Smooth fading") is recognised as these blocks, not as "Servo". Recognition applies only to variables assigned from `machine.PWM(...)`.
