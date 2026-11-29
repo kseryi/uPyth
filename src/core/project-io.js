@@ -12,7 +12,21 @@ function importLinesFromXml(xmlText) {
     if (/<block type="wifi_import"/.test(text)) lines.push('import webserver');
     // Блоки імпорту бібліотек без поля MODULE: import_neopixel, import_dht, import_hcsr04 тощо
     for (const m of text.matchAll(/<block type="import_([a-z0-9_]+)"/g)) lines.push('import ' + m[1]);
+    // Рядки коду у блоках raw_python_line (import … / I2C(...)) — теж орієнтир
+    for (const m of text.matchAll(/<field name="CODE">([^<]*)</g)) {
+        lines.push(m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+    }
     return lines.join('\n');
+}
+
+// Після завантаження блоків: бібліотеки за import у ЗГЕНЕРОВАНОМУ Python-коді (ловить і ті, що не мають
+// окремого блока import), потім показуємо/ховаємо категорії блоків.
+async function ensureLibrariesFromCurrentCode() {
+    try {
+        const el = document.getElementById('code');
+        if (window.ensureLibrariesForCode && el && el.value) await window.ensureLibrariesForCode(el.value);
+        if (window.syncLibraryCategories) window.syncLibraryCategories();
+    } catch (e) { console.warn('ensureLibrariesFromCurrentCode:', e); }
 }
 
 // ================= УРОКИ: завантаження довільного .xml уроку =================
@@ -43,6 +57,7 @@ window.loadLessonXml = async function loadLessonXml(xmlText, lessonName) {
     }
     if (window.__syncFunctionFields) window.__syncFunctionFields();
     refreshCode();
+    await ensureLibrariesFromCurrentCode();
     setStatus(t('status_example_loaded'), 'ready');
     return true;
 };
@@ -135,6 +150,7 @@ function handleProjectFileUpload(evt) {
             }
             if (window.__syncFunctionFields) window.__syncFunctionFields();
             refreshCode();
+            await ensureLibrariesFromCurrentCode();
             setStatus(t('status_project_loaded'), 'ready');
             // Якщо у файлі є вбудована теорія — показуємо панель (js/lesson-panel.js).
             if (typeof window.onProjectXmlLoaded === 'function') window.onProjectXmlLoaded(reader.result);
