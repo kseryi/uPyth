@@ -1,5 +1,16 @@
 English · [Українська](CHANGELOG.uk.md)
 
+# Change — larger images in lesson theory (MD)
+- The image limit in the theory editor is raised from 300 KB to 2 MB (PNG/JPEG and sanitized SVG). Zip package limits raised so the resulting Markdown fits: 6 MB per file (was 2 MB), 16 MB per archive (was 8 MB). Messages and hints (uk/en) updated. Tests: `tests/image-limits.test.js`.
+
+# Feature — dedicated `machine.Pin(pin, mode, pull)` block (Pico, ESP32, ESP8266, ESP-01)
+- The pin-setup block (`pico_pin_setup`, `esp32_pin_setup`, `<esp>_pin_setup`) got a 4th field: pull — none / `PULL_UP` / `PULL_DOWN`. Code like `button = machine.Pin(14, machine.Pin.IN, machine.Pin.PULL_UP)` (also `pull=machine.Pin.PULL_UP`) is now recognised as this block instead of the generic "object.method(args)" call block, and is generated back unchanged. Old projects (without the field) open as "no pull" and generate the same code as before.
+- Tests: `tests/pin-pull.test.js`.
+
+# Feature — per-lesson tile icon (for the "Examples" category)
+- A lesson entry in `lessons/catalog.js` can set `icon` (and `iconWide`); the lesson tile shows it instead of the category icon. Moving a lesson to "Examples" no longer turns its tile into a turtle: set the icon by hand (`board_rpi_pico.svg` for Pico, `sn_dht.svg`, …). `board_*.svg` icons are shown wide automatically.
+- Tests: catalog test checks that `icon` files exist and that every "Examples" lesson has an icon. Docs updated (lesson authoring).
+
 # Fix — library source badges no longer cover the checkbox
 - In the "Modules" window the badges "built-in" / "from /libraries" were drawn over the tile checkbox. They are now in the top-left corner of the tile (`style.css`).
 
