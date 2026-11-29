@@ -50,15 +50,39 @@ window.UPY_CURRENT_MCU = () => MCU_MODULES.find(id => window.UPY_EXTENSIONS_ENAB
 
 // Імпорт модуля → бібліотека каталогу (для автоматичного вмикання при вставці коду)
 const IMPORT_LIBRARY_MAP = { ssd1306: 'ssd1306', dht: 'dht', hcsr04: 'hcsr04', servo: 'servo', neopixel: 'neopixel', machine_i2c_lcd: 'lcd1602', lcd_api: 'lcd1602', webserver: 'webserver', onewire: 'ds18b20', ds18x20: 'ds18b20' };
+// Python-модуль → id бібліотеки каталогу: з IMPORT_LIBRARY_MAP + з імен файлів каталогу
+// (stepper, bmp280, pca9685, st7789py, umqtt.simple, waveshareMD …). Будується один раз.
+let _importModuleMap = null;
+function importModuleMap() {
+    if (_importModuleMap) return _importModuleMap;
+    const map = Object.assign({}, IMPORT_LIBRARY_MAP);
+    const cat = window.PicoLibraryCatalog && window.PicoLibraryCatalog.LIBRARY_CATALOG;
+    if (cat) {
+        cat.forEach(c => c.libs.forEach(lib => {
+            map[lib.id] = map[lib.id] || lib.id;
+            if (lib.filename && !lib.builtin) { const mod = lib.filename.replace(/\.py$/, '').replace(/\//g, '.'); map[mod] = map[mod] || lib.id; }
+        }));
+        _importModuleMap = map;
+    }
+    return map;
+}
+// Бібліотеки, потрібні коду: ОРІЄНТИР — рядки import / from … import у Python-коді (а також I2C-виклики machine)
 function librariesFromImports(code) {
     const ids = new Set();
-    for (const m of String(code || '').matchAll(/^\s*import\s+([\w., ]+)/gm)) {
-        m[1].split(',').forEach(n => { const k = n.trim().split(/\s+as\s+/)[0]; if (IMPORT_LIBRARY_MAP[k]) ids.add(IMPORT_LIBRARY_MAP[k]); });
+    const text = String(code || '');
+    const MAP = importModuleMap();
+    for (const m of text.matchAll(/^\s*import\s+([\w., ]+)/gm)) {
+        m[1].split(',').forEach(n => {
+            const k = n.trim().split(/\s+as\s+/)[0];
+            if (MAP[k]) ids.add(MAP[k]);
+        });
     }
-    for (const m of String(code || '').matchAll(/^\s*from\s+([\w.]+)\s+import\s+([\w ,]+)/gm)) {
+    for (const m of text.matchAll(/^\s*from\s+([\w.]+)\s+import\s+([\w ,]+)/gm)) {
         if (m[1] === 'machine' && /I2C/.test(m[2])) ids.add('i2c');
-        if (IMPORT_LIBRARY_MAP[m[1]]) ids.add(IMPORT_LIBRARY_MAP[m[1]]);
+        if (MAP[m[1]]) ids.add(MAP[m[1]]);
     }
+    // import machine + machine.I2C(...) / SoftI2C(...) — окремого імпорту I2C немає
+    if (/\b(?:machine\.)?(?:Soft)?I2C\s*\(/.test(text)) ids.add('i2c');
     return Array.from(ids);
 }
 // Стандарт — Raspberry Pi Pico, якщо плата ще не вибрана; бібліотеки — лише ті, що підтримують вибрану плату
