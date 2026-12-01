@@ -313,7 +313,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-03-parallelogram-right',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "1. Паралелограм: повороти праворуч", en: "1. Parallelogram: turning right" },
             description: { uk: "Паралелограм — чотирикутник, у якого протилежні сторони рівні й паралельні.", en: "A parallelogram is a quadrilateral whose opposite sides are equal and parallel." },
             file: 'lessons/turtle/turtle-03-parallelogram-right.zip',
@@ -321,7 +321,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-04-parallelogram-left',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "2. Паралелограм: повороти ліворуч", en: "2. Parallelogram: turning left" },
             description: { uk: "Паралелограм можна намалювати й в інший бік — замінивши right на left.", en: "A parallelogram can also be drawn the other way — replace right with left." },
             file: 'lessons/turtle/turtle-04-parallelogram-left.zip',
@@ -337,7 +337,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-05-polygons',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "3. Змінні й правильні многокутники", en: "3. Variables and regular polygons" },
             description: { uk: "Змінна — це ім'я, під яким зберігається значення: n = 3.", en: "A variable is a name under which a value is stored: n = 3." },
             file: 'lessons/turtle/turtle-05-polygons.zip',
@@ -353,7 +353,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-06-while-spiral',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "4. Цикл while: спіраль", en: "4. The while loop: a spiral" },
             description: { uk: "Цикл for повторює задану кількість разів.", en: "The for loop repeats a set number of times." },
             file: 'lessons/turtle/turtle-06-while-spiral.zip',
@@ -361,7 +361,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-07-color-fill',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "5. Колір, товщина й заливка", en: "5. Colour, pen size and fill" },
             description: { uk: "- t.color(\"blue\") — колір лінії.", en: "- t.color(\"blue\") — line colour." },
             file: 'lessons/turtle/turtle-07-color-fill.zip',
@@ -377,7 +377,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-14-star',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "6. Зірки: змінні й кут повороту", en: "6. Stars: variables and the turning angle" },
             description: { uk: "Зірка — це многокутник, у якого черепашка перестрибує через вершини.", en: "A star is a polygon where the turtle jumps over vertices." },
             file: 'lessons/turtle/turtle-14-star.zip',
@@ -401,7 +401,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-08-if-else',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "7. Умова if / else", en: "7. The if / else condition" },
             description: { uk: "Умова дозволяє програмі вибирати: виконати одну дію чи іншу.", en: "A condition lets the program choose: do one action or another." },
             file: 'lessons/turtle/turtle-08-if-else.zip',
@@ -409,7 +409,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-09-loop-if',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "8. Умова всередині циклу", en: "8. A condition inside a loop" },
             description: { uk: "Умову можна поставити всередину циклу — тоді вона перевіряється на кожному повторі.", en: "A condition can be put inside a loop — then it is checked on every repetition." },
             file: 'lessons/turtle/turtle-09-loop-if.zip',
@@ -433,7 +433,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-10-nested-grid',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "9. Вкладені цикли: сітка квадратів", en: "9. Nested loops: a grid of squares" },
             description: { uk: "Цикл може міститись всередині іншого циклу.", en: "A loop can sit inside another loop." },
             file: 'lessons/turtle/turtle-10-nested-grid.zip',
@@ -441,7 +441,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-11-rosette',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "10. Вкладені цикли: розетка", en: "10. Nested loops: a rosette" },
             description: { uk: "Вкладені цикли дозволяють малювати складні візерунки з простих фігур.", en: "Nested loops let us draw complex patterns from simple shapes." },
             file: 'lessons/turtle/turtle-11-rosette.zip',
@@ -449,7 +449,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-12-nested-if',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "11. Вкладені умови: шахівниця", en: "11. Nested conditions: a chessboard" },
             description: { uk: "Умова if може бути всередині іншої умови.", en: "An if condition can sit inside another condition." },
             file: 'lessons/turtle/turtle-12-nested-if.zip',
@@ -465,7 +465,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-13-coordinates',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "12. Координати: goto, осі й підписи", en: "12. Coordinates: goto, axes and labels" },
             description: { uk: "Вікно черепашки — це координатна площина.", en: "The turtle window is a coordinate plane." },
             file: 'lessons/turtle/turtle-13-coordinates.zip',
@@ -497,7 +497,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-20-rainbow',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "13. Веселка: список кольорів і цикл", en: "13. A rainbow: a list of colours and a loop" },
             description: { uk: "Кольори черепашки — це рядки з назвою: \"red\", \"orange\".", en: "Turtle colours are strings with a name: \"red\", \"orange\"." },
             file: 'lessons/turtle/turtle-20-rainbow.zip',
@@ -513,7 +513,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-22-three-colors',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "14. Умова з трьох гілок: elif у циклі", en: "14. A three-way condition: elif in a loop" },
             description: { uk: "Коли варіантів більше двох, використовують ланцюжок if / elif / else.", en: "When there are more than two options we use an if / elif / else chain." },
             file: 'lessons/turtle/turtle-22-three-colors.zip',
@@ -545,7 +545,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-15-procedures',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "15. Процедури: власні команди для фігур", en: "15. Procedures: your own shape commands" },
             description: { uk: "Замість того щоб щоразу писати цикл квадрата, створимо власну команду square(size).", en: "Instead of writing the square loop every time, we create our own command square(size)." },
             file: 'lessons/turtle/turtle-15-procedures.zip',
@@ -553,7 +553,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-16-growing-squares',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "16. Процедура в циклі: квадрати, що ростуть", en: "16. A procedure in a loop: growing squares" },
             description: { uk: "Коли процедуру викликають із циклу, а параметр залежить від лічильника, виходять складні візерунки з кількох рядків коду.", en: "When a procedure is called from a loop and its parameter depends on the counter, complex patterns come out of a few lines of code." },
             file: 'lessons/turtle/turtle-16-growing-squares.zip',
@@ -561,7 +561,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-17-flower',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "17. Квітка: процедури, цикли й дуги", en: "17. A flower: procedures, loops and arcs" },
             description: { uk: "Пелюстку квітки можна скласти з двох дуг.", en: "A flower petal can be built from two arcs." },
             file: 'lessons/turtle/turtle-17-flower.zip',
@@ -569,7 +569,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-18-snowflake',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "18. Сніжинка: три рівні вкладених циклів", en: "18. A snowflake: three levels of nested loops" },
             description: { uk: "Сніжинка має 6 однакових променів, кожен із трьома парами гілочок.", en: "A snowflake has 6 identical rays, each with three pairs of twigs." },
             file: 'lessons/turtle/turtle-18-snowflake.zip',
@@ -585,7 +585,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-19-clock',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "19. Циферблат: цикл, write й лічильник", en: "19. A clock face: a loop, write and a counter" },
             description: { uk: "Циферблат — це 12 однакових позицій по колу, по 30° між ними (360° ÷ 12).", en: "A clock face is 12 identical positions around a circle, 30° apart (360° ÷ 12)." },
             file: 'lessons/turtle/turtle-19-clock.zip',
@@ -593,7 +593,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-21-tree',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "20. Ялинка: вкладені цикли й заливка", en: "20. A fir tree: nested loops and fills" },
             description: { uk: "Ялинка — це кілька трикутників, що зменшуються догори, і стовбур.", en: "A fir tree is several triangles shrinking upwards, and a trunk." },
             file: 'lessons/turtle/turtle-21-tree.zip',
@@ -633,7 +633,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-23-fractal-tree',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "21. Рекурсія: фрактальне дерево", en: "21. Recursion: a fractal tree" },
             description: { uk: "Рекурсія — процедура викликає саму себе.", en: "In recursion a procedure calls itself." },
             file: 'lessons/turtle/turtle-23-fractal-tree.zip',
@@ -641,7 +641,7 @@ window.LESSON_CATALOG = {
         {
             id: 'turtle-24-house',
             category: 'turtle',
-            status: 'draft',
+            status: 'published',
             title: { uk: "22. Мініпроєкт: будиночок із процедур", en: "22. Mini project: a house from procedures" },
             description: { uk: "Підсумок серії: малюємо будиночок трьома процедурами, що викликаються з різними параметрами.", en: "The wrap-up of the series: we draw a house with three procedures called with different parameters." },
             file: 'lessons/turtle/turtle-24-house.zip',
