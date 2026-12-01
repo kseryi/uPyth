@@ -1,0 +1,12 @@
+{
+  "id": "turtle-dashed-line",
+  "titles": {
+    "uk": "Пунктирна лінія",
+    "en": "A dashed line"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Підняти і опустити олівець: penup та pendown.",
+    "en": "Lifting and lowering the pen: penup and pendown."
+  }
+}

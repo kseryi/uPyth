@@ -1,0 +1,11 @@
+import turtle
+t = turtle.Turtle()
+t.pensize(5)
+t.pencolor("red")
+t.forward(80)
+t.pencolor("green")
+t.pensize(10)
+t.forward(80)
+t.pencolor("blue")
+t.pensize(2)
+t.forward(80)

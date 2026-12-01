@@ -1,0 +1,2 @@
+Blockly is licensed under the Apache License, Version 2.0.
+https://github.com/RaspberryPiFoundation/blockly/blob/main/LICENSE

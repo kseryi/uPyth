@@ -1,0 +1,18 @@
+import turtle
+t = turtle.Turtle()
+t.speed(0)
+t.fillcolor("yellow")
+t.pencolor("orange")
+t.begin_fill()
+t.circle(40)
+t.end_fill()
+t.penup()
+t.goto(0, 40)
+for i in range(12):
+    t.penup()
+    t.forward(50)
+    t.pendown()
+    t.forward(30)
+    t.penup()
+    t.backward(80)
+    t.left(30)

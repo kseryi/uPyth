@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 359" width="800" height="359" font-family="Arial, Helvetica, sans-serif"><rect width="800" height="359" rx="12" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<text x="400" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">ESP-01: what each pin is for in these projects</text>
+<rect x="30" y="55" width="110" height="34" rx="6" fill="#fecaca" stroke="#6b7280"/><text x="85" y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">VCC</text>
+<text x="160" y="78" text-anchor="start" font-size="14" font-weight="400" fill="#111827">3.3 V power (relay module: 5 V on the board)</text>
+
+<rect x="30" y="97" width="110" height="34" rx="6" fill="#d1d5db" stroke="#6b7280"/><text x="85" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">GND</text>
+<text x="160" y="120" text-anchor="start" font-size="14" font-weight="400" fill="#111827">ground</text>
+
+<rect x="30" y="139" width="110" height="34" rx="6" fill="#fde68a" stroke="#6b7280"/><text x="85" y="162" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">GPIO0</text>
+<text x="160" y="162" text-anchor="start" font-size="14" font-weight="400" fill="#111827">relay control · must be HIGH at power-up; LOW = flash mode</text>
+
+<rect x="30" y="181" width="110" height="34" rx="6" fill="#bbf7d0" stroke="#6b7280"/><text x="85" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">GPIO2</text>
+<text x="160" y="204" text-anchor="start" font-size="14" font-weight="400" fill="#111827">DHT11 / DS18B20 data · must be HIGH at power-up</text>
+
+<rect x="30" y="223" width="110" height="34" rx="6" fill="#e5e7eb" stroke="#6b7280"/><text x="85" y="246" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">CH_PD</text>
+<text x="160" y="246" text-anchor="start" font-size="14" font-weight="400" fill="#111827">connect to 3.3 V (done by the module)</text>
+
+<rect x="30" y="265" width="110" height="34" rx="6" fill="#e5e7eb" stroke="#6b7280"/><text x="85" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">RST</text>
+<text x="160" y="288" text-anchor="start" font-size="14" font-weight="400" fill="#111827">reset (button on the module)</text>
+
+<rect x="30" y="307" width="110" height="34" rx="6" fill="#bfdbfe" stroke="#6b7280"/><text x="85" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">TX / RX</text>
+<text x="160" y="330" text-anchor="start" font-size="14" font-weight="400" fill="#111827">serial: programmer and REPL</text>
+
+</svg>

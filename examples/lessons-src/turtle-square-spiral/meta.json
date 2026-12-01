@@ -1,0 +1,12 @@
+{
+  "id": "turtle-square-spiral",
+  "titles": {
+    "uk": "Квадратна спіраль",
+    "en": "A square spiral"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Довжина сторони збільшується з кожним кроком.",
+    "en": "The side grows with every step."
+  }
+}

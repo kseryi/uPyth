@@ -1,0 +1,12 @@
+{
+  "id": "variables-print",
+  "category": "python_basics",
+  "titles": {
+    "uk": "Змінні і print",
+    "en": "Variables and print"
+  },
+  "description": {
+    "uk": "Змінні зберігають числа; print показує результат.",
+    "en": "Variables store numbers; print shows the result."
+  }
+}

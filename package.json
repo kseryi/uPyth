@@ -1,6 +1,6 @@
 {
   "name": "upyth",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Навчальне середовище для вивчення Python через блоки (Blockly + Skulpt)",
   "private": true,
   "scripts": {
@@ -10,7 +10,8 @@
   },
   "devDependencies": {
     "eslint": "^9.9.0",
-    "globals": "^15.9.0"
+    "globals": "^15.9.0",
+    "jsdom": "^24.1.3"
   },
   "license": "MIT"
 }

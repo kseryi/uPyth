@@ -1,0 +1,12 @@
+{
+  "id": "turtle-flower",
+  "titles": {
+    "uk": "Квітка з кіл",
+    "en": "A flower of circles"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Дванадцять кіл, повернутих по колу.",
+    "en": "Twelve circles rotated around a point."
+  }
+}

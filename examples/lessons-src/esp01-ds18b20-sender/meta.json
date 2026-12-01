@@ -1,0 +1,13 @@
+{
+  "id": "esp01-ds18b20-sender",
+  "category": "esp01",
+  "board": "esp01",
+  "titles": {
+    "uk": "3А. Температура: ESP‑01 з DS18B20 (передавач)",
+    "en": "3A. Temperature: ESP-01 with DS18B20 (sender)"
+  },
+  "description": {
+    "uk": "Цифровий датчик DS18B20 на ESP‑01 передає температуру на ESP32.",
+    "en": "A DS18B20 digital sensor on the ESP-01 sends the temperature to the ESP32."
+  }
+}

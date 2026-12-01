@@ -20,14 +20,15 @@ function stubEl() {
         style: {},
         classList: { add: () => {}, remove: () => {} },
         appendChild: () => {},
+        remove: () => {},
         value: '',
         textContent: '',
     };
 }
 
 function loadParser() {
-    const sandbox = { console };
-    sandbox.window = {};
+    const sandbox = { console, requestAnimationFrame: (f) => f(), setTimeout };
+    sandbox.window = sandbox;   // як у браузері: window — глобальний об'єкт (реєстр хуків)
     sandbox.document = {
         getElementById: () => stubEl(),
         addEventListener: () => {},
@@ -41,11 +42,21 @@ function loadParser() {
 
     vm.createContext(sandbox);
 
-    const src = fs.readFileSync(path.join(ROOT, 'src/core/workspace.js'), 'utf8');
-    vm.runInContext(src, sandbox, { filename: 'workspace.js' });
-    vm.runInContext('this.__parseExpr = parseExpr;', sandbox);
+    // Ядро розбито на частини (порядок важливий)
+    ['hooks.js', 'blocks-turtle.js', 'workspace.js', 'py-parser.js', 'run-code.js', 'project-io.js', 'panels.js'].forEach(name => {
+        const src = fs.readFileSync(path.join(ROOT, 'src/core', name), 'utf8');
+        vm.runInContext(src, sandbox, { filename: name });
+    });
+    vm.runInContext(
+        'this.__parseExpr = parseExpr; this.__pythonToBlocklyXml = pythonToBlocklyXml; this.__tokenizeLines = tokenizeLines;',
+        sandbox
+    );
 
-    return { parseExpr: sandbox.__parseExpr };
+    return {
+        parseExpr: sandbox.__parseExpr,
+        pythonToBlocklyXml: sandbox.__pythonToBlocklyXml,
+        tokenizeLines: sandbox.__tokenizeLines,
+    };
 }
 
 module.exports = { loadParser };

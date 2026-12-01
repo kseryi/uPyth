@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хаб датчиків</title>
+<style>body{font-family:sans-serif;margin:20px}table{border-collapse:collapse}td,th{border:1px solid #888;padding:8px 14px}button{font-size:18px;margin:6px;padding:10px 22px}</style>
+</head><body>
+<h1>Хаб датчиків</h1>
+<table><thead><tr><th>Датчик</th><th>Температура, °C</th><th>Вологість, %</th><th>Оновлено, с тому</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Реле: <span id="st">?</span></h2>
+<button onclick="cmd('on')">Увімкнути</button><button onclick="cmd('off')">Вимкнути</button>
+<script>
+function upd(){fetch('/data').then(r=>r.text()).then(s=>{
+  var h='';s.split(';').forEach(function(x){var p=x.split(',');if(p.length<4)return;
+    h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+(p[2]=='-'?'—':p[2])+'</td><td>'+p[3]+'</td></tr>';});
+  document.getElementById('rows').innerHTML=h;}).catch(function(){});}
+function cmd(c){fetch('/relay?v='+c).then(r=>r.text()).then(t=>{document.getElementById('st').textContent=t;}).catch(function(){});}
+upd();cmd('state');setInterval(upd,3000);
+</script>
+</body></html>

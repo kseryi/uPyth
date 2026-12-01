@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1.5350592in"
+   height="0.46671805in"
+   viewBox="0 0 1535.0821 466.57238"
+   version="1.2"
+   id="svg165"
+   sodipodi:docname="sn_ds18b20.svg"
+   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs169" />
+  <sodipodi:namedview
+     id="namedview167"
+     pagecolor="#ffffff"
+     bordercolor="#999999"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="in"
+     showgrid="false"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="2.5952676"
+     inkscape:cx="28.513437"
+     inkscape:cy="29.284071"
+     inkscape:window-width="1920"
+     inkscape:window-height="1016"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g159" />
+  <desc
+     id="desc2">DIYables DS18B20 Temperature Sensor (no labels), breadboard view</desc>
+  <g
+     id="breadboard"
+     transform="translate(-742.62407,-425.60609)">
+    <g
+       transform="matrix(1.905,0,0,1.905,57.143,-38.095)"
+       id="g159">
+      <text
+         x="385.87018"
+         y="422.87262"
+         text-anchor="middle"
+         font-size="18px"
+         font-family="'Droid Sans'"
+         fill="#ffffff"
+         id="text62">472 Ω</text>
+      <rect
+         x="428.87018"
+         y="244.87259"
+         width="140"
+         height="242"
+         fill="none"
+         stroke="#ffffff"
+         stroke-width="3"
+         id="rect64" />
+      <rect
+         x="435.87018"
+         y="251.8726"
+         width="126"
+         height="228"
+         fill="#7eb08d"
+         stroke="#5f8669"
+         stroke-width="3"
+         id="rect66" />
+      <rect
+         x="435.87018"
+         y="251.8726"
+         width="20"
+         height="228"
+         fill="#5f8669"
+         id="rect68" />
+      <rect
+         x="460.87018"
+         y="264.87259"
+         width="78"
+         height="64"
+         fill="#9a9a9a"
+         id="rect70" />
+      <circle
+         cx="498.87018"
+         cy="296.87262"
+         r="31"
+         fill="#d9d9d9"
+         stroke="#6b6b6b"
+         stroke-width="2"
+         id="circle72" />
+      <line
+         x1="477.87018"
+         y1="308.87262"
+         x2="519.87018"
+         y2="284.87262"
+         stroke="#6b6b6b"
+         stroke-width="4"
+         id="line74" />
+      <rect
+         x="460.87018"
+         y="326.87262"
+         width="78"
+         height="64"
+         fill="#9a9a9a"
+         id="rect76" />
+      <circle
+         cx="498.87018"
+         cy="358.87262"
+         r="31"
+         fill="#d9d9d9"
+         stroke="#6b6b6b"
+         stroke-width="2"
+         id="circle78" />
+      <line
+         x1="477.87018"
+         y1="370.87262"
+         x2="519.87018"
+         y2="346.87262"
+         stroke="#6b6b6b"
+         stroke-width="4"
+         id="line80" />
+      <rect
+         x="460.87018"
+         y="394.87262"
+         width="78"
+         height="64"
+         fill="#9a9a9a"
+         id="rect82" />
+      <circle
+         cx="498.87018"
+         cy="426.87262"
+         r="31"
+         fill="#d9d9d9"
+         stroke="#6b6b6b"
+         stroke-width="2"
+         id="circle84" />
+      <line
+         x1="477.87018"
+         y1="438.87262"
+         x2="519.87018"
+         y2="414.87262"
+         stroke="#6b6b6b"
+         stroke-width="4"
+         id="line86" />
+      <path
+         d="m 507.34235,294.4015 c 34.59677,-10.21675 98.84792,25.54186 178.91473,58.23546"
+         fill="none"
+         stroke="#111111"
+         stroke-width="7.106"
+         stroke-linecap="round"
+         id="path127" />
+      <circle
+         cx="498.87018"
+         cy="296.87262"
+         r="7"
+         fill="#e8a54a"
+         id="circle129" />
+      <path
+         d="M 512.32711,365 C 560.6064,365 650.26793,360 762,359"
+         fill="none"
+         stroke="#e01a1a"
+         stroke-width="8.30484"
+         stroke-linecap="round"
+         id="path131" />
+      <path
+         d="m 505.19936,437.74929 c 34.90547,23.52356 87.26368,-37.84227 157.94726,-72.61624"
+         fill="none"
+         stroke="#f2e600"
+         stroke-width="6.6802"
+         stroke-linecap="round"
+         id="path135" />
+      <rect
+         x="645.04126"
+         y="335.03891"
+         width="221.84335"
+         height="44"
+         fill="#6e6e6e"
+         id="rect139"
+         style="stroke-width:0.672861" />
+      <rect
+         x="645.04126"
+         y="335.03891"
+         width="221.84338"
+         height="12.359397"
+         fill="#595959"
+         id="rect141"
+         style="stroke-width:0.788501" />
+      <path
+         d="m 835.81898,337.88325 q 6,-20 32,-22 h 78 v 80 h -78 q -26,-2 -32,-22 z"
+         fill="#757575"
+         id="path147" />
+      <rect
+         x="905.86908"
+         y="313.10355"
+         width="259.78085"
+         height="86"
+         rx="16.422926"
+         fill="#b3b3b3"
+         id="rect149"
+         style="stroke-width:0.864" />
+      <rect
+         x="909.61163"
+         y="322.88324"
+         width="250.82288"
+         height="16"
+         rx="5.9719734"
+         fill="#d7d7d7"
+         id="rect151"
+         style="stroke-width:0.864" />
+      <rect
+         x="909.61163"
+         y="376.88324"
+         width="250.82288"
+         height="16"
+         rx="5.9719734"
+         fill="#a6a6a6"
+         id="rect153"
+         style="stroke-width:0.864" />
+      <path
+         d="m 867.81898,315.88325 h 78 v 80 h -78"
+         fill="none"
+         stroke="#5a5a5a"
+         stroke-width="2"
+         id="path155" />
+    </g>
+  </g>
+</svg>

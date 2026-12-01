@@ -1,0 +1,14 @@
+{
+  "id": "esp32-relay-remote",
+  "category": "esp32",
+  "board": "esp32",
+  "titles": {
+    "uk": "1Б. Реле по Wi‑Fi: ESP32 (пульт)",
+    "en": "1B. Relay over Wi-Fi: ESP32 (remote)"
+  },
+  "description": {
+    "uk": "ESP32 показує сторінку з кнопками й передає команди на ESP‑01 з реле.",
+    "en": "ESP32 serves a page with buttons and forwards commands to the ESP-01 relay."
+  },
+  "page": "page.htm"
+}

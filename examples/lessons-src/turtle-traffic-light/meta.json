@@ -1,0 +1,12 @@
+{
+  "id": "turtle-traffic-light",
+  "titles": {
+    "uk": "Світлофор",
+    "en": "A traffic light"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Функція light(y) малює один сигнал на висоті y.",
+    "en": "The function light(y) draws one signal at height y."
+  }
+}

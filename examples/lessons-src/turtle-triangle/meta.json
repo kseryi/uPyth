@@ -1,0 +1,12 @@
+{
+  "id": "turtle-triangle",
+  "titles": {
+    "uk": "Рівносторонній трикутник",
+    "en": "An equilateral triangle"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Кут повороту дорівнює 120°, а не 60°.",
+    "en": "The turning angle is 120°, not 60°."
+  }
+}

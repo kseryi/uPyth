@@ -1,0 +1,12 @@
+{
+  "id": "turtle-pen-colors",
+  "titles": {
+    "uk": "Колір і товщина лінії",
+    "en": "Pen colour and width"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Команди pencolor і pensize.",
+    "en": "The pencolor and pensize commands."
+  }
+}

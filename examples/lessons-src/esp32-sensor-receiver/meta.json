@@ -1,0 +1,14 @@
+{
+  "id": "esp32-sensor-receiver",
+  "category": "esp32",
+  "board": "esp32",
+  "titles": {
+    "uk": "2Б. Приймач на ESP32: сторінка з даними датчика",
+    "en": "2B. Receiver on ESP32: a page with the sensor data"
+  },
+  "description": {
+    "uk": "ESP32 приймає дані від ESP‑01 і показує їх на веб-сторінці.",
+    "en": "ESP32 receives data from the ESP-01 and shows it on a web page."
+  },
+  "page": "page.htm"
+}

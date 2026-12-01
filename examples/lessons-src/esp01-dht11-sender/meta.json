@@ -1,0 +1,13 @@
+{
+  "id": "esp01-dht11-sender",
+  "category": "esp01",
+  "board": "esp01",
+  "titles": {
+    "uk": "2А. Температура і вологість: ESP‑01 з DHT11 (передавач)",
+    "en": "2A. Temperature and humidity: ESP-01 with DHT11 (sender)"
+  },
+  "description": {
+    "uk": "ESP‑01 вимірює DHT11 і раз на 10 секунд надсилає дані на ESP32.",
+    "en": "ESP-01 reads a DHT11 and sends the data to the ESP32 every 10 seconds."
+  }
+}

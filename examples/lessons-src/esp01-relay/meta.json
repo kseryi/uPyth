@@ -1,0 +1,14 @@
+{
+  "id": "esp01-relay",
+  "category": "esp01",
+  "board": "esp01",
+  "titles": {
+    "uk": "1А. Реле по Wi‑Fi: ESP‑01 (виконавець)",
+    "en": "1A. Relay over Wi-Fi: ESP-01 (actuator)"
+  },
+  "description": {
+    "uk": "ESP‑01 з реле стає веб-сервером: адреси /on, /off, /state.",
+    "en": "ESP-01 with a relay becomes a web server: /on, /off, /state."
+  },
+  "page": "page.htm"
+}

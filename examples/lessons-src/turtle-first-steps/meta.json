@@ -1,0 +1,12 @@
+{
+  "id": "turtle-first-steps",
+  "titles": {
+    "uk": "Перші кроки черепашки",
+    "en": "The turtle's first steps"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Рух уперед, назад і повороти.",
+    "en": "Moving forward, backward and turning."
+  }
+}

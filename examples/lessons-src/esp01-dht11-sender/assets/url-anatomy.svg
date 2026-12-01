@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" width="800" height="180" font-family="Arial, Helvetica, sans-serif"><rect width="800" height="180" rx="12" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<text x="400" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">http://192.168.1.50/push?v=kitchen,24,40</text>
+<rect x="188" y="55" width="167" height="8" rx="3" fill="#60a5fa"/><text x="271.5" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#111827">address of ESP32</text>
+
+<rect x="355" y="55" width="63" height="8" rx="3" fill="#34d399"/><text x="386.5" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#111827">route</text>
+
+<rect x="418" y="55" width="47" height="8" rx="3" fill="#fbbf24"/><text x="441.5" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#111827">?v=</text>
+
+<rect x="465" y="55" width="147" height="8" rx="3" fill="#f87171"/><text x="538.5" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#111827">value: name,t,h</text>
+
+<text x="400" y="150" text-anchor="middle" font-size="14" font-weight="400" fill="#111827">The route picks the function, the value reaches it as the argument v</text>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "id": "turtle-target",
+  "titles": {
+    "uk": "Мішень",
+    "en": "A target"
+  },
+  "category": "turtle",
+  "description": {
+    "uk": "Концентричні кола із заливкою, що чергується.",
+    "en": "Concentric filled circles with alternating colours."
+  }
+}

@@ -3,108 +3,121 @@
 [![CI](https://github.com/kseryi/uPyth/actions/workflows/ci.yml/badge.svg)](https://github.com/kseryi/uPyth/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Навчальне середовище для вивчення Python через блоки (Blockly) з
-підтримкою Turtle-графіки, Tkinter-подібного GUI та Raspberry Pi Pico
-(MicroPython). Код і робочу область можна редагувати в обидва боки —
-зміна блоків оновлює текст Python, і навпаки.
+A learning environment for Python through blocks (Blockly), with support for
+Turtle graphics, Tkinter-like GUI, and the Raspberry Pi Pico / Pico W,
+ESP32, ESP8266 and ESP-01 boards (MicroPython). The code and the workspace can be edited both ways —
+changing the blocks updates the Python text, and vice versa.
 
-## Стек
+## Documentation (version 0.2.0, 1 December 2026)
 
-- [Blockly](https://github.com/google/blockly) — редактор блоків (vendored, `js/blockly.min.js`)
-- [Skulpt](https://skulpt.org/) — виконання Python у браузері (vendored, `js/vendor/skulpt/`)
-- Чистий JavaScript (ES2017+), без фреймворків і без збірки — відкривається напряму в браузері
+- English: [docs/en/README.md](docs/en/README.md)
+- Українською: [docs/uk/README.md](docs/uk/README.md)
 
-Обидві бібліотеки (Blockly, Skulpt) — **vendored, не CDN**: середовище
-працює повністю офлайн, без інтернету, одразу після завантаження файлів
-проєкту. Це принципово для цільової аудиторії (шкільні комп'ютери з
-нестабільним або відсутнім інтернетом).
+User guide, boards and flashing, teacher guide, lesson authoring, developer guide, release notes and limitations.
 
-## Швидкий старт
+## Stack
 
-Збірка не потрібна. Будь-який локальний HTTP-сервер підійде
-(`file://` не працює через CORS-обмеження на завантаження модулів):
+- [Blockly](https://github.com/google/blockly) — the block editor (vendored, `js/blockly.min.js`)
+- [Skulpt](https://skulpt.org/) — running Python in the browser (vendored, `js/vendor/skulpt/`)
+- Plain JavaScript (ES2017+), no frameworks and no build step — opens directly in the browser
+
+Both libraries (Blockly, Skulpt) are **vendored, not CDN**: the environment
+works fully offline, with no internet, right after the project files
+are downloaded. This is essential for the target audience (school computers with
+unstable or no internet).
+
+## Quick start
+
+No build is needed. Any local HTTP server will do
+(`file://` does not work because of CORS restrictions on loading modules):
 
 ```bash
 python3 -m http.server 8000
-# або
+# or
 npx serve .
 ```
 
-Відкрити `http://localhost:8000/index.htm`.
+Open `http://localhost:8000/index.htm`.
 
-## Структура проєкту
+## Project structure
 
 ```
-index.htm              Головна сторінка, toolbox (перелік блоків)
-style.css               Стилі інтерфейсу
-src/core/                Логіка середовища (колишній app.js, розбитий за відповідальністю)
-  generator.js            Ядро генератора Python (PY, valueToCode, statementToCode)
-  blocks-turtle.js         Визначення "core"-блоків + модуль Turtle
-  workspace.js              Синхронізація workspace↔код, запуск, збереження/завантаження
-  ui.js                      Панелі, меню, кнопки, редактор коду
+index.htm              Main page, toolbox (the list of blocks)
+style.css               Interface styles
+src/core/                Environment logic (the former app.js, split by responsibility)
+  generator.js            Python generator core (PY, valueToCode, statementToCode)
+  blocks-turtle.js         Definitions of "core" blocks + the Turtle module
+  workspace.js              Workspace↔code sync, running, saving/loading
+  ui.js                      Panels, menus, buttons, the code editor
 js/
-  extensions.js            Реєстр модулів, що вмикаються користувачем (Tkinter, Pico)
-  extensions/                Самі модулі (tkinter.js, pico.js, pico_libraries.js)
-  languages.js              Реєстр мов інтерфейсу + логіка перемикання
-  locales/                   Словники перекладу (uk.js, en.js)
-  lessons.js                Каталог уроків/прикладів
-libraries/                Реальний код MicroPython-бібліотек для Pico (див. libraries/README.md)
-lessons/                  .xml-файли готових уроків
-assets/icons/             Іконки
+  extensions.js            Registry of user-enabled modules (Tkinter, Pico, ESP)
+  extensions/                The modules themselves (tkinter.js, pico.js, esp32.js, esp-profiles.js, pico_libraries.js)
+  languages.js              Interface language registry + switching logic
+  locales/                   Translation dictionaries (uk.js, en.js)
+  lessons.js                Lesson/example catalog
+  lesson-panel.js           Lesson theory panel (on the right) and its model
+  theory-editor.js          Theory editor (Markdown, images, Python code)
+  theory-markdown.js        Safe theory renderer (a Markdown subset)
+libraries/                Real code of MicroPython libraries for Pico (see libraries/README.md)
+lessons/                  catalog (catalog.js) and .zip lesson packages with uk/en theory (see lessons/README.md)
+assets/icons/             Icons
+assets/boards/            Board images
+docs/uk, docs/en          Documentation (Ukrainian and English)
 ```
 
-## Тести
+## Tests
 
-Юніт-тести генератора Python (`PY[...]` у `src/core/generator.js` +
-`src/core/blocks-turtle.js`) — без npm-залежностей, на вбудованому
-`node:test` (Node ≥ 18):
+Unit tests (the Python generator `PY[...]`, the Python → blocks parser, lesson
+theory, integer division) — no npm dependencies in the tests themselves, built on the
+`node:test` runner (Node ≥ 18). GitHub CI runs `npm test` and `npm run lint`:
 
 ```bash
 npm test
 ```
 
-Тести завантажують `generator.js`/`blocks-turtle.js` в ізольованому
-`vm`-контексті з мінімальною заглушкою `Blockly`/`t()` — реальний
-браузер не потрібен. Деталі підходу — у
+The tests load `generator.js`/`blocks-turtle.js` in an isolated
+`vm` context with a minimal `Blockly`/`t()` stub — no real
+browser is needed. Details of the approach are in
 [`tests/helpers/load-generator.js`](tests/helpers/load-generator.js).
 
-## Лінтер
+## Linter
 
 ```bash
-npm install   # одноразово, підтягує eslint + globals
-npm run lint       # перевірка
-npm run lint:fix   # авто-виправлення того, що можна виправити автоматично
+npm install   # once, pulls eslint + globals
+npm run lint       # check
+npm run lint:fix   # auto-fix what can be fixed automatically
 ```
 
-Конфіг — [`eslint.config.js`](eslint.config.js) (flat config, ESLint ≥ 9).
-Проєкт — набір класичних `<script src="...">` без модулів/бандлера,
-тому `no-undef` навмисно вимкнено для `src/core/**` і `js/*.js` —
-причина розписана коментарем на початку конфіг-файлу. Крос-файлові
-регресії ловлять тести (`npm test`), лінтер — мертвий код, дублікати й
-стиль у межах одного файлу.
+The config is [`eslint.config.js`](eslint.config.js) (flat config, ESLint ≥ 9).
+The project is a set of classic `<script src="...">` files without modules/a bundler,
+so `no-undef` is deliberately disabled for `src/core/**` and `js/*.js` —
+the reason is explained in a comment at the top of the config file. Cross-file
+regressions are caught by the tests (`npm test`); the linter catches dead code, duplicates and
+style within a single file.
 
-## Відомі обмеження
+## Known limitations
 
-- **Raspberry Pi Pico (модуль `js/extensions/pico.js`) працює лише в
-  Chrome/Edge** — з'єднання з платою йде через Web Serial API, якого
-  немає у Firefox і Safari. Решта середовища (блоки, Turtle, Tkinter)
-  від браузера не залежить. Деталі й запланований шлях вирішення
-  (локальний Python-агент як міст для будь-якого браузера) — у
-  [`NOTICE.md`](NOTICE.md).
+- **Connecting to boards (Raspberry Pi Pico, ESP32, ESP8266, ESP-01) works only in
+  Chrome/Edge** — the connection goes through the Web Serial API, which
+  Firefox and Safari do not have. The rest of the environment (blocks, Turtle, Tkinter)
+  does not depend on the browser. Details and the planned solution
+  (a local Python agent as a bridge for any browser) are in
+  [`NOTICE.md`](NOTICE.md) (Ukrainian).
 
-## Документація
+## Documentation files
 
-- [`HOW_TO_ADD_BLOCKS.md`](HOW_TO_ADD_BLOCKS.md) — покроково, як додати новий блок
-- [`CHANGELOG.md`](CHANGELOG.md) — історія змін
-- [`NOTICE.md`](NOTICE.md) — ліцензії сторонніх бібліотек (Blockly, Skulpt, MicroPython-lib)
-- [`libraries/README.md`](libraries/README.md) — джерела бібліотек для Pico
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — як долучитись до розробки
-- [`SECURITY.md`](SECURITY.md) — як повідомити про вразливість
-- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — кодекс поведінки учасників
-- [`AUTHORS.md`](AUTHORS.md) — автор і подяки
+- [`docs/en/`](docs/en/README.md) — the full documentation set in English
+- [`HOW_TO_ADD_BLOCKS.md`](HOW_TO_ADD_BLOCKS.md) — step by step, how to add a new block (Ukrainian)
+- [`CHANGELOG.md`](CHANGELOG.md) — change history (Ukrainian version: [`CHANGELOG.uk.md`](CHANGELOG.uk.md))
+- [`NOTICE.md`](NOTICE.md) — third-party library licenses (Blockly, Skulpt, MicroPython-lib) (Ukrainian)
+- [`libraries/README.md`](libraries/README.md) — sources of the Pico libraries
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute (Ukrainian)
+- [`SECURITY.md`](SECURITY.md) — how to report a vulnerability (Ukrainian)
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — contributor code of conduct (Ukrainian)
+- [`AUTHORS.md`](AUTHORS.md) — author and acknowledgements
 
-## Ліцензія
+## License
 
-MIT для власного коду проєкту — див. [`LICENSE`](LICENSE). Сторонній
-код (Blockly, Skulpt, MicroPython-lib) має власні ліцензії — див.
+MIT for the project's own code — see [`LICENSE`](LICENSE). Third-party
+code (Blockly, Skulpt, MicroPython-lib) has its own licenses — see
 [`NOTICE.md`](NOTICE.md).
