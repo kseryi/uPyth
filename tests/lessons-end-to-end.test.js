@@ -32,15 +32,31 @@ test('завантаження: кожен пакет читається, має
     }
 });
 
+// document із head: pico.js підключає стилі панелі
+function domStub() {
+    const el = () => ({ addEventListener() {}, style: {}, classList: { add() {}, remove() {} }, appendChild() {}, append() {}, remove() {}, value: '', textContent: '', setAttribute() {} });
+    return { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: el, body: { appendChild() {}, append() {} }, head: { appendChild() {}, append() {} } };
+}
+
 test('розпізнавання і парсинг: блоки відтворюють код уроку точно (без сирих конструкцій)', () => {
     // Плата береться з маніфесту уроку (проєктні уроки ESP-01/ESP32 потребують блоків Wi-Fi)
     const sandboxes = {};
     const sandboxFor = board => {
         if (sandboxes[board]) return sandboxes[board];
-        const env = createSandbox(board === 'pico'
-            ? { locale: true, enabled: { pico: true } }
-            : { locale: true, enabled: { [board]: true }, extensions: ['js/extensions/wifi-blocks.js'], extra: { UPY_WIFI_ON: true } });
-        if (board !== 'pico') {
+        // Блоки плати (import_machine, pico_*, esp32_* ...) визначає файл розширення плати — завантажуємо його, як у застосунку,
+        // інакше урок без джерела (status 'published') не розбереться. Wi-Fi-блоки потрібні урокам Pico W / ESP.
+        const common = ['js/extensions/wifi-blocks.js', 'js/extensions/pwm-blocks.js', 'js/extensions/machine-import.js'];
+        const boardFiles = {
+            pico: ['js/extensions/pico-catalog.js', 'js/extensions/pico-serial.js', 'js/extensions/pico-library-blocks.js', 'js/extensions/pico-board-panel.js', 'js/extensions/pico.js'],
+            esp32: ['js/extensions/esp32-utils.js', 'js/extensions/esp32.js'],
+            esp8266: ['js/extensions/esp-profiles.js', 'js/extensions/esp8266.js'],
+            esp01: ['js/extensions/esp-profiles.js', 'js/extensions/esp01.js']
+        };
+        const env = createSandbox({
+            locale: true, enabled: { [board]: true }, registerAs: board, extra: { UPY_WIFI_ON: true, document: domStub() },
+            extensions: common.concat(boardFiles[board] || [])
+        });
+        {
             // блоки бібліотек (DS18B20 тощо) визначаються в застосунку при завантаженні pico-library-blocks.js
             vm.runInContext(fs.readFileSync(path.join(root, 'js/extensions/pico-library-blocks.js'), 'utf8'), env.sb, { filename: 'pico-library-blocks.js' });
             env.sb.PicoLibBlocks.defineLibraryBlocks({ PY: env.sb.PY, valueToCode: env.sb.valueToCode, escapeXml: env.sb.escapeXml, ident: env.sb.ident || ((b, n, d) => d), LIB_MODULES: {} });
