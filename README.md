@@ -1,7 +1,5 @@
 # uPyth
 
-**English** · [Українська](README.uk.md)
-
 [![CI](https://github.com/kseryi/uPyth/actions/workflows/ci.yml/badge.svg)](https://github.com/kseryi/uPyth/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
