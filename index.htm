@@ -9,28 +9,18 @@
   <link rel="apple-touch-icon" sizes="256x256" href="/favicon.png">
   <link rel="stylesheet" href="style.css" />
 
-  <!-- Blockly (генератор Python — власний, у app.js; CDN python.min.js
-       прибрано: у Blockly 12.x/CDN він або відсутній/недоступний, або
-       непередбачувано конфліктує з власними генераторами блоків) -->
+
   <script src="js/blockly.min.js"></script>
 <script src="js/fonts/liberation-sans.js"></script>
 <script src="src/core/hooks.js"></script>
 
-  <!-- Мультимовність: languages.js — реєстр мов і логіка перемикання,
-       js/locales/*.js — окремі файли перекладу (по одному на мову).
-       Порядок важливий: languages.js ПЕРШИЙ (реєструє registerLanguage),
-       локалізації — після нього, app.js — останнім. -->
+
   <script src="js/version.js"></script>
   <script src="js/languages.js"></script>
   <script src="js/locales/uk.js"></script>
   <script src="js/locales/en.js"></script>
 
-  <!-- Розширення / система модулів: сам файл extensions.js завжди
-       підключений (містить каталог модулів, кнопку "➕" і логіку
-       показу/приховання категорій панелі команд залежно від того, які
-       модулі підключені). Конкретні розширення (tkinter.js, pico.js)
-       завантажуються ДИНАМІЧНО лише коли користувач їх вмикає, або коли
-       вони автоматично виявлені у завантаженому .xml/коді. -->
+ 
   <script src="js/extensions/pico-catalog.js"></script>
 <script src="js/extensions/pico-serial.js"></script>
 <script src="js/extensions/pico-library-blocks.js"></script>
@@ -50,13 +40,7 @@
 <script src="js/lesson-pdf.js"></script>
 <script src="js/lesson-panel.js"></script>
 
-  <!-- Skulpt (виконання "голого" Python + Turtle у браузері).
-       Vendored локально (js/vendor/skulpt/, версія 1.2.0, точна та сама,
-       що раніше тягнулась з cdn.jsdelivr.net) — так само, як Blockly.
-       Причина: середовище має працювати офлайн "з коробки" (школи з
-       нестабільним інтернетом), і не залежати від доступності CDN.
-       Ліцензія Skulpt — js/vendor/skulpt/LICENSE, також зафіксована в
-       кореневому NOTICE.md. -->
+ 
   <script src="js/vendor/skulpt/skulpt.min.js"></script>
   <script src="js/vendor/skulpt/skulpt-stdlib.js"></script>
   <script src="js/turtle-shapes.js"></script>
@@ -89,9 +73,7 @@
   </div>
 
   <span id="status" class="status status-ready" data-i18n="status_ready">Ready</span>
-  <!-- Кнопка «Підтримати» тимчасово прихована (сторінка donate.html ще не готова).
-  <button id="donateBtn" class="hamburger-btn" data-i18n-title="title_donate" style="width:auto;padding:0 10px;font-size:13px" onclick="window.location.href='donate.html'">💵 <span data-i18n="btn_donate">Donate</span></button>
-  -->
+ 
   <button id="lessonsBtn" class="hamburger-btn" data-i18n-title="title_lessons" style="width:auto;padding:0 10px;font-size:13px">📖 <span data-i18n="btn_lessons">Lessons</span></button>
   <button id="lessonTheoryBtn" class="hamburger-btn" data-i18n-title="title_lesson_theory" style="width:auto;padding:0 10px;font-size:13px">📘 <span data-i18n="btn_lesson_theory">Theory</span></button>
   <button id="helpBtn" class="hamburger-btn" data-i18n-title="title_help">?</button>
@@ -129,10 +111,7 @@
     </div>
   </section>
 
-  <!-- Роздільник ширини панелей (перетягування мишею): вимога — можливість
-       мишкою змінювати ширину зон "Блоки"/"Код"/"Виконання", наводячи
-       курсор на межу між ними. Логіка перетягування — в ui.js
-       (setupPanelResizers), сам роздільник — суто розмітка/CSS. -->
+ 
   <div class="panel-resizer" data-resizer="blocks-code" data-i18n-title="lp_resize"></div>
 
   <section class="panel" data-panel="code">
@@ -353,10 +332,7 @@
 
 <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-<!-- Колишній єдиний app.js (1939 рядків) розбито на 4 модулі за
-     відповідальністю в src/core/. Порядок підключення критичний: кожен
-     наступний файл використовує глобальні функції/змінні з попередніх
-     (детальніше — у коментарі на початку кожного файлу). -->
+
 <script src="js/turtle-axes.js"></script>
 <script src="src/core/generator.js"></script>
 <script src="src/core/blocks-turtle.js"></script>
