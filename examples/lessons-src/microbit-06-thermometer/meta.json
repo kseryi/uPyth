@@ -1,0 +1,13 @@
+{
+  "id": "microbit-06-thermometer",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "6. Термометр",
+    "en": "6. A thermometer"
+  },
+  "description": {
+    "uk": "Вбудований датчик температури: показуємо градуси на екрані.",
+    "en": "The built-in temperature sensor: show degrees on the display."
+  }
+}

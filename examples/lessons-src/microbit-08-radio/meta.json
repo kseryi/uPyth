@@ -1,0 +1,13 @@
+{
+  "id": "microbit-08-radio",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "8. Радіозв’язок між двома платами",
+    "en": "8. Radio between two boards"
+  },
+  "description": {
+    "uk": "Одна плата надсилає повідомлення, інша його приймає.",
+    "en": "One board sends a message, the other receives it."
+  }
+}

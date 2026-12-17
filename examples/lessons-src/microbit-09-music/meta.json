@@ -1,0 +1,13 @@
+{
+  "id": "microbit-09-music",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "9. Музика",
+    "en": "9. Music"
+  },
+  "description": {
+    "uk": "Мелодії та власні ноти: модуль music.",
+    "en": "Melodies and your own notes: the music module."
+  }
+}
