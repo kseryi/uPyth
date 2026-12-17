@@ -3,7 +3,7 @@
 Додавання уроку — у два кроки, без змін коду програми:
 
 1. Покласти пакет уроку (`.zip`) у папку категорії, наприклад `lessons/turtle/мій-урок.zip`.
-2. Додати запис у масив `lessons` файлу `lessons/catalog.js`:
+2. Додати запис у файл `lessons/<категорія>/catalog.js` (масив уроків цього модуля):
 
 ```js
 {
@@ -15,7 +15,7 @@
 },
 ```
 
-Категорії (`categories` у catalog.js): `examples`, `python_basics`, `turtle`, `tkinter`, `pico`, `esp32`, `esp8266`, `esp01`.
+Категорії (`categories` у catalog.js): `examples`, `python_basics`, `turtle`, `tkinter`, `pico`, `esp32`, `esp8266`, `esp01`, `microbit`.
 Нову категорію додають туди ж: id, іконка, назва обома мовами.
 
 Плитки уроків з'являються у вікні «Уроки» автоматично. Перевірка: `npm test` (тест `lessons-catalog`).
@@ -24,7 +24,7 @@
 
 Урок — це ZIP-архів з такими файлами:
 
-- `manifest.json` — формат, id, назви (uk/en), мови теорії, плата (`board`: pico, esp32, esp8266 або esp01);
+- `manifest.json` — формат, id, назви (uk/en), мови теорії, плата (`board`: pico, esp32, esp8266, esp01 або microbit);
 - `lesson.xml` — блоки уроку;
 - `theory/uk.md`, `theory/en.md` — теорія в markdown (по файлу на мову);
 - `assets/*.png|svg|jpg|gif` — зображення (необов'язково). У теорії: `![опис](assets/малюнок.png)`.
@@ -56,5 +56,5 @@
 - `theory/uk.md`, `theory/en.md` — теорія.
 
 Збирання: `node tools/build-catalog-lessons.js` — створює `lessons/<категорія>/<id>.zip` і перевіряє,
-що блоки відтворюють код (без сирих конструкцій). Далі додати запис у `lessons/catalog.js`.
+що блоки відтворюють код (без сирих конструкцій). Далі додати запис у `lessons/<категорія>/catalog.js`. Зображення теорії кладуть у `examples/lessons-src/<id>/assets/` і підключають як `![опис](assets/файл.png)`; для знімків вікон Tkinter поруч лежить `shots.json` (дії для кожного знімка).
 Тести `lessons-end-to-end` перевіряють файл, завантаження, розпізнавання і побудову плиток.
