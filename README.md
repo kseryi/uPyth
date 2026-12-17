@@ -8,7 +8,7 @@ Turtle graphics, Tkinter-like GUI, and the Raspberry Pi Pico / Pico W,
 ESP32, ESP8266, ESP-01 and BBC micro:bit boards (MicroPython). The code and the workspace can be edited both ways —
 changing the blocks updates the Python text, and vice versa.
 
-## Documentation (version 0.2.0, 1 December 2026)
+## Documentation (version 0.2.1, 17 December 2026)
 
 - English: [docs/en/README.md](docs/en/README.md)
 - Українською: [docs/uk/README.md](docs/uk/README.md)
