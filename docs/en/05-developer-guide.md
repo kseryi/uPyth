@@ -40,7 +40,7 @@ For the ESP8266 family, blocks are generated from the profile (`esp-profiles.js`
 2. UI strings in `js/locales/uk.js` and `en.js` (keys `esp32_*`, `blk_esp_*`).
 3. Board image in `assets/boards/`.
 4. Library catalog — `js/extensions/pico-catalog.js` (the `boards` field).
-5. Category in `lessons/catalog.js`.
+5. Category in `lessons/catalog.js` (+ the file `lessons/<category>/catalog.js` and its `<script>` tag in `index.htm` before it).
 
 ## 6. Tests and linter
 

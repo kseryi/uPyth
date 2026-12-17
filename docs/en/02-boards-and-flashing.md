@@ -42,6 +42,24 @@ Tip: if it does not enter the bootloader automatically, hold FLASH (GPIO0) while
 - Needs a 3.3 V USB adapter with enough current.
 - Available pins: GPIO0, GPIO2. Libraries: DHT, DS18B20, webserver (a sensor node sending data to an ESP32).
 
+## BBC micro:bit (V1 / V2)
+
+- **Connect micro:bit** opens the browser dialog once (WebUSB, Chrome or Edge): pick "BBC micro:bit CMSIS-DAP" and press Connect. **Upload code** builds one image (built-in MicroPython + your `main.py` + the libraries the code uses) and flashes it straight into the connected board — no MICROBIT drive needed. **Save .hex** only downloads the file (drag it onto the MICROBIT drive; the only option in Firefox and Safari).
+- The MicroPython firmware is **built in** (`assets/firmware/microbit-micropython.hex`, a Universal Hex: V1 — MicroPython 1.9.2, V2 — MicroPython 1.18); there is nothing to choose. There is no file viewer or Web Serial for micro:bit. Every upload rewrites the whole board (10–30 s); `print()` output from the board is not visible in the editor. If the board will not connect: close other tabs with python.microbit.org/MakeCode, Mu or Thonny; use a data cable.
+
+  **Linux.** Chrome may not open a USB device without a udev rule (error "Could not open the board USB interface" while the MICROBIT drive mounts fine). Run once:
+  ```
+  sudo tee /etc/udev/rules.d/50-microbit.rules <<'EOF'
+  SUBSYSTEM=="usb", ATTRS{idVendor}=="0d28", ATTRS{idProduct}=="0204", MODE="0666"
+  EOF
+  sudo udevadm control --reload-rules && sudo udevadm trigger
+  ```
+  Re-plug the cable and restart Chrome. If ModemManager grabs the board: `sudo systemctl stop ModemManager`.
+- **Fallback.** If USB fails, a "Write to the MICROBIT drive" button appears: pick the board drive in the Chrome dialog and "Upload code" copies the built `.hex` onto it (the board flashes itself).
+- micro:bit libraries (the "micro:bit libraries" category in the Modules window) are embedded in the `.hex` automatically from the `import`s; V1 file storage is about 20 KB.
+- Pins: P0–P16, P19, P20 on the edge connector; P3, P4, P6, P7, P9, P10 are shared with the LED matrix (`display.off()` first). Click the board image for the pinout. V2 only: logo touch, microphone, speaker, light level through the display.
+- Pressing ▶ in the browser does not run micro:bit code (a note is printed).
+
 ## Troubleshooting flashing
 
 | Message / symptom | Cause | Fix |

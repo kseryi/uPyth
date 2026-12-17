@@ -4,6 +4,9 @@ Release date: 1 December 2026.
 
 ## What's new
 
+- **My lessons:** your own lesson packs (GitHub, a .zip link, a folder) in the “Lessons” window; kept in browser memory; tiles with a box icon; `?pack=` link for students.
+- **My projects:** several projects are saved automatically in the browser (IndexedDB), the “🗂 My projects” window, rename, delete, “Clear all”, “saved to a file” marks, a limit on projects without a file.
+
 - 25 published Turtle lessons with theory, pictures and a blocks ↔ code check.
 - A catalog of 179 lessons (149 drafts under review); drafts visible via `?drafts=1`.
 - Lessons window: one row of tiles per category, "⋯" button to expand; board images on tiles; "Pico W required" label.
@@ -18,6 +21,8 @@ Release date: 1 December 2026.
 
 - **Browser:** Chrome and Edge only (Web Serial), `https://` or `localhost`; `file://` may not work.
 - **Boards:** ESP8266 verified on a real board; ESP32 and ESP-01 not yet; Pico 2 / 2 W untested.
+- **My lessons:** browser memory is separate on every computer; GitHub limits API requests (60 per hour per network); private repositories are not supported; a local folder opens only with the 📁 button (not a typed path).
+- **My projects** live only in one browser (clearing site data, a private window or another computer means no projects); a file is the only backup.
 - **Blocks** are separate per board.
 - **Python parsing** is limited to teaching constructs; the rest becomes grey placeholders.
 - **Lessons:** 149 drafts are still under manual review; English translation proceeds as lessons are reviewed.

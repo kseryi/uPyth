@@ -2,7 +2,7 @@
 
 ## 1. What is in the catalog
 
-179 lessons in total (as of 1 December 2026): 30 published (visible to everyone), 149 drafts (under review).
+194 lessons in total (as of 12 December 2026): 30 published (visible to everyone), 164 drafts (under review).
 
 | Category | Lessons | Published |
 |----------|--------:|----------:|
@@ -14,10 +14,11 @@
 | ESP32 | 29 | 0 |
 | ESP8266 (NodeMCU) | 26 | 0 |
 | ESP-01 | 6 | 0 |
+| BBC micro:bit | 15 | 0 |
 
 ## 2. Showing drafts
 
-A lesson's status is set in `lessons/catalog.js` by the `status` field: `published`, `draft` or `hidden`.
+A lesson's status is set in `lessons/<category>/catalog.js` by the `status` field: `published`, `draft` or `hidden`.
 
 - `published` — visible to everyone.
 - `draft` — visible only when the app is opened with `?drafts=1`, e.g. `http://localhost:8000/index.htm?drafts=1`.
@@ -46,6 +47,10 @@ Lessons that need Wi-Fi on Pico have `needs: 'pico-w'` — the tile shows "Pico 
 Board category tiles show the matching board with a caption.
 
 ## 5. In class
+
+- **Your own lesson set:** in “Lessons → + Add your own lesson pack” enter a GitHub repository, a .zip link or choose a 📁 folder; the pack is kept in the browser. The 🔗 button gives students a link (`?pack=…`) — they open it once and the lessons appear with a box 📦. More in the “Your own lesson pack” section of the lesson authoring guide.
+
+- The app also saves projects automatically in the browser’s memory (button “🗂 My projects”). On shared computers the next student sees the previous student’s projects: at the end of the lesson ask students to save a file and use “My projects → Clear all”. A private window does not keep projects between sessions.
 
 - Before class, open the lesson and run the code on your own board.
 - Export theory to PDF with "Save PDF" for printing.

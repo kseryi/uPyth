@@ -40,7 +40,7 @@ tests/               104 файли тестів
 2. Тексти інтерфейсу — у `js/locales/uk.js` і `en.js` (ключі `esp32_*`, `blk_esp_*`).
 3. Зображення плати — `assets/boards/`.
 4. Каталог бібліотек — `js/extensions/pico-catalog.js` (поле `boards`).
-5. Категорія в `lessons/catalog.js`.
+5. Категорія в `lessons/catalog.js` (+ файл `lessons/<категорія>/catalog.js` і тег `<script>` у `index.htm` перед ним).
 
 ## 6. Тести і лінтер
 

@@ -16,6 +16,7 @@ Dividers between panels can be dragged. In a narrow window the code panel keeps 
 - A construct the blocks do not recognize becomes a grey placeholder block; the code is kept unchanged.
 - Some blocks have a variable number of inputs (e.g. `print` with several arguments) — change them with the mutator (gear icon).
 - For loops there are `for _ in range(n)`, `for i in range(…)` and `range` blocks with one, two and three arguments.
+- **Comments.** A `# …` line in the code is attached to the next block as its comment (a “?” icon on the block) and is written back above the command. Comments are saved with the project. A trailing comment on a code line is moved above the command. The “Program start” block is a separate block.
 
 ## 3. Choosing a board
 
@@ -29,6 +30,8 @@ The board determines which pins, libraries and blocks are available.
 | ESP-01 | Only GPIO0 and GPIO2; libraries DHT, DS18B20 and webserver. |
 
 One board is active at a time. Changing the board rebuilds the code for it. A saved project records its board, so it opens with the right one.
+
+**Pinout.** Click the board picture in the board panel to open its pin diagram. The window lets you switch between boards (Pico, Pico W, Pico 2, Pico 2 W, ESP32 38 and 30 pin, ESP8266 NodeMCU, ESP-01 — also with the ← → keys), change the background (standard, light), print the diagram or save it as a PDF.
 
 ## 4. Connecting and running
 
@@ -50,6 +53,12 @@ If the selected board does not support a library, the app warns you.
 Library files are bundled (`libraries/` folder) and uploaded to the board without internet.
 
 ## 6. Projects
+
+- **New project** creates an empty project named “Project N” (rename it in “My projects”). The lesson, theory, selected libraries and modules start clean, and the previous project stays in the list.
+- **🗂 My projects** (next to “Lessons”) lists the projects saved automatically in this browser’s memory. After closing the tab or the browser, or a power cut, open the app, click “My projects” and carry on. You can open, rename or delete a project, or “Clear all”.
+- A lesson from the catalog and an `.xml` file open as separate projects; the next lesson replaces the previous one only if that one was not changed.
+- Marks: “⚠ not saved to a file”, “⚠ changed after export”, “✓ saved to a file”. At most 121 projects without an up-to-date file are allowed (121 projects in total). The list is sorted by modification date: a project you change moves to the top — a reminder to save your work (“Save .xml” or “Save lesson (ZIP)”).
+- **Note:** projects live only in this browser on this computer. Clearing site data, a private window or another computer means no projects. A file is the real backup.
 
 - **Save / open** — an `.xml` file with blocks and the board mark. A file without a board mark opens on any board.
 - **New project** clears everything: lesson, theory, selected libraries and modules. Autosave restores state after a page reload.
@@ -74,3 +83,11 @@ Draft lessons are hidden; teachers can reveal them by adding `?drafts=1` to the 
 | Board unresponsive after flashing | Unplug and replug, press EN/RESET. |
 | Code does not become blocks | The spot became a grey block — that is allowed; check the syntax. |
 | Lessons do not show | Run through a server, not `file://`. |
+
+## Tkinter module
+
+Enable the “Tkinter” extension and code with `import tkinter as tk` runs right in the browser: the window appears in the output panel, and `eval()` is available in programs with a window.
+
+Supported: Tk, Toplevel, Label, Button, Entry, Text, Checkbutton, Radiobutton, Listbox, Scale, Spinbox, Frame, LabelFrame, Canvas, Scrollbar, Menu/Menubutton/OptionMenu, PanedWindow, Message, ttk (Combobox, Notebook, Treeview, Progressbar, Separator, Sizegrip), PhotoImage, messagebox, simpledialog, filedialog, colorchooser; pack/grid/place layout; bind, after, StringVar/IntVar etc.
+
+Limits: `PhotoImage(file=...)` (no file system — use `data=`), `Canvas.create_window`, embedded windows and images in Text, `ttk.Style` (accepted but does not change the look).

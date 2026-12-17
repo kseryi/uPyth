@@ -22,7 +22,7 @@ Headings, paragraphs, **bold**, *italic*, bullet lists, images, code blocks (```
 ## 2. Adding a lesson to the catalog
 
 1. Put the `.zip` into `lessons/<category>/`.
-2. Add an entry to `lessons/catalog.js`:
+2. Add an entry to `lessons/<category>/catalog.js` (every module has its own file; `lessons/catalog.js` just assembles them):
 
 ```js
 {
@@ -71,3 +71,17 @@ Tile order = order of entries in `lessons` in the catalog.
 - Lesson code uses the editor's canonical form: parentheses around expressions, e.g. `(x + y)`.
 - Update cross-references to other lessons (e.g. "lesson 21") when renumbering.
 - Do not change published lessons without need: they are already in use.
+
+## 6. Your own lesson pack (“My lessons”)
+
+Lessons made in the app (ZIP) can be collected into a pack and added to the “Lessons” window without changing any code:
+
+1. Put the ZIP lessons into one folder (subfolders are fine) — on your computer or in a GitHub repository.
+2. Open “📖 Lessons”, click **“+ Add your own lesson pack”** at the top of the window and give the source:
+   - `owner/repo` or a GitHub repository link (`https://github.com/owner/repo`, also `…/tree/main/folder`) — click 🔍;
+   - a direct `.zip` link or the address of a page that lists files (for example `python -m http.server`);
+   - 📁 — choose a folder on this computer (a browser cannot open a folder by a typed path, so a path typed in the field does not work).
+3. The app finds the uPyth lessons (files that are not lessons are skipped). As soon as a pack is added, the **My lessons** group with box 📦 tiles appears at the top of the window (there is no group before that). The pack is kept in the browser’s memory until you delete it (🗑) or clear the site data.
+4. 🔄 updates the pack from the source, 🔗 copies a link like `…/index.htm?pack=owner/repo` — a student opens it, confirms, and the pack appears in their browser. “Delete all my lessons” clears the group.
+
+Note: browser memory is separate on every computer and in every browser. “Add once” means once per computer (or give students the 🔗 link). GitHub limits requests (60 per hour per network) — at school pass the link around in turns or use the 📁 folder. Private repositories are not supported. Up to 300 lessons and 150 MB per pack.
