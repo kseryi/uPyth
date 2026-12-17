@@ -55,6 +55,14 @@ function valueToCode(block, name, fallback) {
 
 // Код для ланцюжка блоків (block -> next -> next -> ...), незалежно від
 // того, чи це вкладений statement-вхід, чи блоки верхнього рівня.
+// Коментар блока (поле comment) → рядки «# …» над командою
+function commentPrefix(b) {
+    const text = b && b.getCommentText ? b.getCommentText() : '';
+    if (!text || !String(text).trim()) return '';
+    return String(text).split('\n').map(l => (l.trim() === '' ? '#' : '# ' + l.replace(/\s+$/, ''))).join('\n') + '\n';
+}
+window.__commentPrefix = commentPrefix;
+
 function chainToCode(startBlock) {
     let code = '';
     let b = startBlock;
@@ -62,7 +70,7 @@ function chainToCode(startBlock) {
         const fn = PY[b.type];
         if (fn) {
             const result = fn(b);
-            code += Array.isArray(result) ? result[0] : result;
+            code += commentPrefix(b) + (Array.isArray(result) ? result[0] : result);
         } else {
             console.warn('No code generator for block type:', b.type);
         }

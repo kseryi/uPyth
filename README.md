@@ -5,7 +5,7 @@
 
 A learning environment for Python through blocks (Blockly), with support for
 Turtle graphics, Tkinter-like GUI, and the Raspberry Pi Pico / Pico W,
-ESP32, ESP8266 and ESP-01 boards (MicroPython). The code and the workspace can be edited both ways —
+ESP32, ESP8266, ESP-01 and BBC micro:bit boards (MicroPython). The code and the workspace can be edited both ways —
 changing the blocks updates the Python text, and vice versa.
 
 ## Documentation (version 0.2.0, 1 December 2026)
@@ -59,7 +59,7 @@ js/
   theory-editor.js          Theory editor (Markdown, images, Python code)
   theory-markdown.js        Safe theory renderer (a Markdown subset)
 libraries/                Real code of MicroPython libraries for Pico (see libraries/README.md)
-lessons/                  catalog (catalog.js) and .zip lesson packages with uk/en theory (see lessons/README.md)
+lessons/                  catalog (catalog.js + lessons/<category>/catalog.js) and .zip lesson packages with uk/en theory (see lessons/README.md)
 assets/icons/             Icons
 assets/boards/            Board images
 docs/uk, docs/en          Documentation (Ukrainian and English)
@@ -97,7 +97,7 @@ style within a single file.
 
 ## Known limitations
 
-- **Connecting to boards (Raspberry Pi Pico, ESP32, ESP8266, ESP-01) works only in
+- **Connecting to boards (Raspberry Pi Pico, ESP32, ESP8266, ESP-01, micro:bit) works only in
   Chrome/Edge** — the connection goes through the Web Serial API, which
   Firefox and Safari do not have. The rest of the environment (blocks, Turtle, Tkinter)
   does not depend on the browser. Details and the planned solution
@@ -109,7 +109,8 @@ style within a single file.
 - [`docs/en/`](docs/en/README.md) — the full documentation set in English
 - [`HOW_TO_ADD_BLOCKS.md`](HOW_TO_ADD_BLOCKS.md) — step by step, how to add a new block (Ukrainian)
 - [`CHANGELOG.md`](CHANGELOG.md) — change history (Ukrainian version: [`CHANGELOG.uk.md`](CHANGELOG.uk.md))
-- [`NOTICE.md`](NOTICE.md) — third-party library licenses (Blockly, Skulpt, MicroPython-lib) (Ukrainian)
+- [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) — all third-party components and licenses; texts in [`LICENSES/`](LICENSES/README.md) (Ukrainian)
+- [`NOTICE.md`](NOTICE.md) — pointers to licenses and the Pico browser limitation (Ukrainian)
 - [`libraries/README.md`](libraries/README.md) — sources of the Pico libraries
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute (Ukrainian)
 - [`SECURITY.md`](SECURITY.md) — how to report a vulnerability (Ukrainian)
@@ -118,6 +119,13 @@ style within a single file.
 
 ## License
 
-MIT for the project's own code — see [`LICENSE`](LICENSE). Third-party
-code (Blockly, Skulpt, MicroPython-lib) has its own licenses — see
-[`NOTICE.md`](NOTICE.md).
+uPyth is distributed under **two licenses**, depending on the kind of material:
+
+| Material | License | Text |
+|---|---|---|
+| Software: the environment, blocks, interpreter, UI, project's own Pico libraries | **MIT** | [`LICENSE`](LICENSE) |
+| Educational content: lesson texts, tasks, screenshots and figures | **CC BY-NC-SA 4.0** (attribution, non-commercial, share-alike) | [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md) |
+| Third-party code, fonts and libraries | their own licenses (MIT, Apache 2.0, SIL OFL 1.1, …) | [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md), [`NOTICE.md`](NOTICE.md) |
+
+You may adapt the lessons for your own classes if you credit the author and do not use them commercially.
+The program code inside lessons can be reused freely under MIT.

@@ -93,13 +93,15 @@ header h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; d
 .header-actions button { padding: 6px 10px; font-size: 12px; }
 
 /* ================= Кнопка в заголовку панелі (напр. "⛶" повний екран) ================= */
-.panel > header { display: flex; align-items: center; justify-content: space-between; }
+.panel > header { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: 44px; flex: 0 0 auto; }
 .panel-header-btn {
     background: transparent;
     border: 1px solid var(--muted);
     color: var(--ink);
     border-radius: 6px;
-    padding: 2px 8px;
+    padding: 0 8px;
+    height: 26px;
+    line-height: 1;
     font-size: 14px;
     cursor: pointer;
 }
@@ -211,7 +213,7 @@ header h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; d
 .panel header {
     background: rgba(255, 255, 255, .03);
     border-bottom: 1px solid var(--muted);
-    padding: 10px;
+    padding: 0 10px;
 }
 .panel h2 { margin: 0; font-size: 14px; font-weight: 700; }
 .panel .content { flex: 1; display: flex; min-height: 0; }
@@ -589,12 +591,28 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 12px;
 }
-.tile-grid-collapsed { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+.group-content[hidden] { display: none; }
+.modal-group-header.group-toggle { cursor: pointer; }
+.modal-group-header .group-count { font-size: 12px; font-weight: 600; color: #94a3b8; border: 1px solid #334155; border-radius: 10px; padding: 0 8px; line-height: 18px; }
 .modal-group-header .group-more-btn {
     margin-left: auto; width: 32px; height: 28px; padding: 0; line-height: 1; font-size: 18px; letter-spacing: 1px;
     border-radius: 6px; border: 1px solid #334155; background: rgba(255,255,255,.04); color: #cbd5e1; cursor: pointer;
 }
-.modal-group-header .group-more-btn:hover, .modal-group-header .group-more-btn.active { border-color: #60a5fa; color: #fff; }
+.modal-group-header:hover .group-more-btn, .modal-group-header .group-more-btn:hover, .modal-group-header .group-more-btn.active { border-color: var(--accent); color: #fff; }
+.cat-section-title { margin: 18px 0 8px; padding-top: 12px; border-top: 1px solid #1f2937; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+.cat-scroll { display: flex; flex-wrap: nowrap; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 8px 8px 20px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-scroll.fade-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.cat-scroll.fade-left { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); }
+.cat-scroll.fade-left.fade-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.cat-tile { flex: 1 0 150px; min-width: 150px; }
+/* Тонка блакитна лінія з неоновим світінням між категоріями та уроками */
+.cat-line { height: 2px; border-radius: 2px; background: var(--accent); margin: 0 0 16px; box-shadow: 0 0 6px var(--accent), 0 0 14px rgba(96,165,250,.6), 0 0 30px rgba(96,165,250,.3); }
+.cat-tile.cat-active { border-color: var(--accent); background: rgba(96,165,250,.10); box-shadow: 0 0 10px rgba(96,165,250,.55), 0 0 26px rgba(96,165,250,.25); }
+/* Світло йде від активної плитки до роздільної лінії */
+.cat-tile.cat-active::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 20px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px var(--accent), 0 0 16px rgba(96,165,250,.5); pointer-events: none; }
+.cat-tile .tile-name { font-size: 13px; }
+.cat-lessons-head { margin-top: 0; }
 .tile-card {
     position: relative;
     display: flex;
@@ -678,6 +696,23 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
     height: 26px !important;
     margin: 0 !important;
 }
+/* Вкладені категорії (micro:bit): значок розкриття — трикутник; спрайт Blockly при розмірі 26px показується покраяним */
+.blocklyToolboxCategoryIconClosed,
+.blocklyToolboxCategoryIconOpen {
+    background-image: none !important;
+    position: relative;
+}
+.blocklyToolboxCategoryIconClosed::before,
+.blocklyToolboxCategoryIconOpen::before {
+    content: '\25B8';
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    line-height: 26px;
+    font-size: 16px;
+    color: currentColor;
+}
+.blocklyToolboxCategoryIconOpen::before { content: '\25BE'; }
 .blocklyToolboxCategoryLabel {
     font-size: 12px !important;
     font-weight: 600 !important;
@@ -716,7 +751,8 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 /* Кнопка Donate прихована (див. index.htm). Повернути разом із кнопкою:
 #donateBtn { margin-left: auto; }
 #lessonsBtn { margin-left: 0; } */
-#lessonsBtn { margin-left: auto; }
+/* «Мої проєкти» і «Уроки» стоять поруч праворуч: відступ-пружина — на першій з них */
+#myProjectsBtn { margin-left: auto; }
 
 /* ================= Дизайн-оновлення: акцентна кнопка "Запустити" =================
    На макеті кнопка запуску — суцільна синя "пігулка", помітно виділена
@@ -953,3 +989,118 @@ button.mini { padding: 3px 8px; font-size: 11px; margin-left: 6px; }
 .tile-card { position: relative; }
 .tile-draft { outline: 2px dashed #f59e0b; outline-offset: -2px; }
 .tile-badge { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f59e0b; color: #1f2937; }
+
+/* ================= «Мої проєкти»: назва активного проєкту в шапці і модальне вікно ================= */
+.project-chip {
+    background: transparent;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 11px;
+    margin-left: 6px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    width: auto;
+}
+.project-chip:hover { border-color: var(--accent); color: #fff; }
+.project-chip-error { border-color: var(--err); color: #fecaca; }
+
+.myprj-box { width: min(760px, 96vw); }
+.myprj-hint { margin: 0 0 8px; font-size: 12.5px; color: #94a3b8; line-height: 1.45; }
+.myprj-notice { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; }
+.myprj-warn { background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .5); color: #fde68a; }
+.myprj-info { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+.myprj-bar { display: flex; gap: 8px; margin: 4px 0 10px; flex-wrap: wrap; }
+.myprj-empty { color: #94a3b8; font-size: 13px; padding: 12px 2px; }
+.myprj-list { display: flex; flex-direction: column; gap: 6px; }
+.myprj-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 8px 10px;
+}
+.myprj-row-active { border-color: var(--accent); }
+.myprj-main { min-width: 0; flex: 1; }
+.myprj-name { color: #e5e7eb; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.myprj-badge { font-size: 10.5px; font-weight: 400; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 0 6px; }
+.myprj-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+.myprj-st-ok { color: #86efac; }
+.myprj-st-warn { color: #fcd34d; }
+.myprj-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.myprj-btn {
+    background: var(--muted); border: 1px solid #334155; color: var(--ink);
+    border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; width: auto;
+}
+.myprj-btn:hover:not(:disabled) { border-color: var(--accent); }
+.myprj-btn:disabled { opacity: .5; cursor: default; }
+.myprj-btn-primary { background: var(--accent); border-color: var(--accent); color: #0b1220; font-weight: 600; }
+.myprj-btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.myprj-help-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 1; font-size: 15px; box-sizing: border-box; margin-left: auto; margin-right: 8px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; }
+.myprj-help-btn:hover, .myprj-help-btn.is-active { background: var(--accent); color: #0b1220; }
+.myprj-hint[hidden] { display: none; }
+.myprj-btn-danger:hover:not(:disabled) { border-color: var(--err); }
+.myprj-rename { display: flex; gap: 6px; flex-wrap: wrap; }
+.myprj-input { flex: 1; min-width: 140px; background: #0b1220; border: 1px solid #334155; color: var(--ink); border-radius: 8px; padding: 5px 8px; font-size: 13px; }
+.myprj-err { display: block; color: #fca5a5; font-size: 12px; margin-top: 2px; }
+@media (max-width: 560px) {
+    .myprj-row { flex-direction: column; align-items: stretch; }
+    .myprj-actions { justify-content: flex-end; }
+}
+
+/* ================= «Мої уроки»: додавання пакета, пакети, плитки з коробочкою ================= */
+.packs-add-wrap { margin: 0 0 14px; }
+.packs-toggle { background: var(--accent); border: 1px solid var(--accent); color: #0b1220; border-radius: 8px; padding: 9px 20px; font-size: 15px; font-weight: 600; cursor: pointer; width: auto; }
+.packs-toggle:hover { filter: brightness(1.1); }
+.packs-panel { margin-top: 8px; }
+.packs-hint { padding: 0 4px 8px; }
+.packs-add { display: flex; gap: 6px; margin: 0 0 6px; }
+.packs-input { flex: 1; min-width: 0; background: #0b1220; border: 1px solid #334155; color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.packs-input:focus { outline: none; border-color: var(--accent); }
+.packs-icon-btn { background: var(--muted); border: 1px solid #334155; color: var(--ink); border-radius: 8px; width: 38px; padding: 0; font-size: 16px; cursor: pointer; }
+.packs-icon-btn:hover:not(:disabled) { border-color: var(--accent); }
+.packs-icon-btn:disabled { opacity: .5; cursor: default; }
+.packs-status { font-size: 12px; color: #94a3b8; min-height: 16px; margin: 0 4px 8px; }
+.packs-error { color: #fca5a5; }
+.packs-pack-head { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; flex-wrap: wrap; color: #e5e7eb; font-size: 13.5px; font-weight: 600; }
+.packs-meta { color: #94a3b8; font-size: 11.5px; font-weight: 400; }
+.packs-pack-actions { margin-left: auto; display: flex; gap: 6px; }
+.packs-small-btn { background: transparent; border: 1px solid #334155; color: var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 13px; cursor: pointer; width: auto; }
+.packs-small-btn:hover { border-color: var(--accent); }
+.packs-danger:hover { border-color: var(--err); }
+.packs-clear-btn { margin: 14px 0 4px; background: transparent; border: 1px solid #334155; color: #fca5a5; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; width: auto; }
+.packs-clear-btn:hover { border-color: var(--err); }
+
+/* ================= Єдина висота елементів керування =================
+   Усі кнопки, списки й поля в одному горизонтальному рядку (шапка, панель запуску, панель плати,
+   рядки модальних вікон) мають однакову висоту. Три рівні:
+   --ctl-h    (34px) — стандарт: кнопки, select і поля в рядках панелей;
+   --ctl-h-sm (28px) — компактні: значки в заголовках вікон і груп;
+   --ctl-h-lg (40px) — головна дія вікна («+ Додати свій пакет»).
+   Нову кнопку в рядку додавайте до списку нижче, а не задавайте їй padding по вертикалі. */
+:root { --ctl-h: 34px; --ctl-h-sm: 28px; --ctl-h-lg: 40px; }
+.hamburger-btn, #langSelect, .header-actions button,
+#runbar button, #runBtn,
+.pico-toolbar button, .pico-toolbar select, .pico-toolbar input[type="text"],
+.myprj-btn, .myprj-input,
+.packs-input, .packs-icon-btn, .packs-clear-btn {
+    box-sizing: border-box;
+    height: var(--ctl-h);
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.2;
+}
+.myprj-help-btn, .big-modal-close, .modal-group-header .group-more-btn, button.mini, .packs-small-btn {
+    box-sizing: border-box;
+    height: var(--ctl-h-sm);
+    min-width: var(--ctl-h-sm);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.packs-toggle {
+    box-sizing: border-box;
+    height: var(--ctl-h-lg);
+    padding-top: 0;
+    padding-bottom: 0;
+}

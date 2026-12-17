@@ -14,7 +14,7 @@ localStorage браузера чи з інтернету під час робо�
 | ssd1306       | `ssd1306.py`             | micropython/micropython-lib, `micropython/drivers/display/ssd1306/ssd1306.py`                   | MIT                     |
 | umqtt_simple  | `umqtt/simple.py`        | micropython/micropython-lib, `micropython/umqtt.simple/umqtt/simple.py`                         | MIT                     |
 | umqtt_robust  | `umqtt/robust.py`        | micropython/micropython-lib, `micropython/umqtt.robust/umqtt/robust.py`                         | MIT                     |
-| sdcard        | `sdcard.py`              | micropython/micropython-lib, `micropython/drivers/storage/sdcard/sdcard.py`                     | див. примітку нижче     |
+| sdcard        | `sdcard.py`              | micropython/micropython-lib, `micropython/drivers/storage/sdcard/sdcard.py`                     | MIT (див. примітку)     |
 | ili9341       | `ili9341.py`             | rdagger/micropython-ili9341, `ili9341.py`                                                       | MIT                     |
 | st7789        | `st7789py.py`            | devbis/st7789py_mpy, `st7789py.py`                                                              | MIT                     |
 | hcsr04        | `hcsr04.py`              | rsc1975/micropython-hcsr04, `hcsr04.py`                                                         | Apache 2.0              |
@@ -24,14 +24,24 @@ localStorage браузера чи з інтернету під час робо�
 | pca9685       | `pca9685.py`             | adafruit/micropython-adafruit-pca9685, `pca9685.py`                                             | MIT                     |
 | stepper       | `stepper.py`             | adafruit/micropython-adafruit-pca9685, `stepper.py`                                             | MIT                     |
 | servo         | `servo.py`               | власний код (кути + безперервне обертання)                                                      | MIT                     |
-| waveshareMD   | `waveshareMD.py`         | власний код; розводка каналів PCA9685 за платою Waveshare Pico Motor Driver                    | власний код (проєкт)    |
+| waveshareMD   | `waveshareMD.py`         | власний код; розводка каналів PCA9685 за платою Waveshare Pico Motor Driver                    | MIT (власний код)       |
+| webserver     | `webserver.py`           | власний код (Wi-Fi і веб-сервер для Pico W / ESP32)                                             | MIT (власний код)       |
+| mb_servo      | `mb_servo.py`            | власний код uPyth (micro:bit)                                                                    | MIT                     |
+| mb_dht11      | `mb_dht11.py`            | власний код uPyth (micro:bit)                                                                    | MIT                     |
+| mb_hcsr04     | `mb_hcsr04.py`           | власний код uPyth (micro:bit)                                                                    | MIT                     |
+| mb_lcd1602    | `mb_lcd1602.py`          | власний код uPyth (micro:bit, I2C PCF8574, 0x27)                                                 | MIT                     |
+| mb_ssd1306    | `mb_ssd1306.py`          | власний код uPyth (текст + графіка в буфері); шрифт 8×8 — luma.core CP437_FONT (Richard Hull)                           | MIT                     |
+| maqueen       | `maqueen.py`             | kholm777/maqueen, `maqueen.py` (текст ліцензії — `LICENSE-maqueen.txt`)                          | MIT                     |
+| mecanum       | `mecanum_v2.py`          | власний драйвер за протоколом kseryi/mecanum_robot_v2 (на роботі не перевірено)                  | MIT                     |
 
 Ліцензії перевірено за файлом LICENSE відповідного репозиторію. У файлах драйверів ліцензійних
 заголовків немає, за винятком `hcsr04.py` (Apache 2.0, в `__license__`).
 
-Примітка щодо `sdcard.py`: micropython-lib складається з модулів різних авторів, кожен під
-власною ліцензією. Ліцензію саме цього модуля в самому файлі не знайдено. Перед публікацією
-проєкту її варто перевірити за історією файлу в micropython-lib.
+Примітка щодо `sdcard.py`: micropython-lib не має окремого файлу ліцензії в пакеті; репозиторій у цілому
+поширюється за MIT, і всі внески в нього мають відповідати цій ліцензії (README micropython-lib). Тому файл
+вказано як MIT. Якщо знадобиться юридично суворе підтвердження, перевірте історію файлу в micropython-lib.
+
+Повний перелік авторів і ліцензій — у `THIRD_PARTY_LICENSES.md` (корінь проєкту); тексти — у `LICENSES/`.
 
 ## Залежності
 

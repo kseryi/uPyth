@@ -22,14 +22,21 @@ function buildLessonZip(dir) {
         const m = f.match(/^([a-z]{2})\.md$/);
         if (m) theory[m[1]] = { format: 'md', body: fs.readFileSync(path.join(dir, 'theory', f), 'utf8') };
     }
-    const { sb } = createSandbox({ locale: true });
+    // уроки Tkinter потребують блоків розширення tkinter (інакше `import tkinter` стане сирим рядком)
+    const { sb } = createSandbox(meta.category === 'tkinter'
+        ? { locale: true, enabled: { tkinter: true }, extensions: ['js/extensions/tkinter.js'], registerAs: 'tkinter' }
+        : { locale: true });
     // Блоки беремо з того самого коду, який учень побачить у Python-редакторі
     const body = sb.pythonToBlocklyXml(code).replace(/^<xml[^>]*>/, '').replace(/<\/xml>\s*$/, '');
     const lessonTitles = Object.keys(meta.titles).map(l =>
         `<title lang="${l}">${meta.titles[l].replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`).join('');
     const lessonXml = `<xml><lesson id="${meta.id}">${lessonTitles}</lesson>${body}</xml>`;
+    // Зображення теорії: assets/*.png|svg|jpg|gif поруч із lesson.py
+    const assets = {};
+    const assetDir = path.join(dir, 'assets');
+    if (fs.existsSync(assetDir)) for (const f of fs.readdirSync(assetDir).sort()) assets['assets/' + f] = new Uint8Array(fs.readFileSync(path.join(assetDir, f)));
     const win = loadPackageLibs();
-    const bytes = win.LessonPackage.build({ id: meta.id, titles: meta.titles, lessonXml, theory });
+    const bytes = win.LessonPackage.build({ id: meta.id, titles: meta.titles, lessonXml, theory, assets });
     return { bytes, id: meta.id, theory, code };
 }
 

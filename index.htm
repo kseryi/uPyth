@@ -6,6 +6,8 @@
   <title data-i18n="page_title">uPyth</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/logo_turtle.svg">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/pinouts.css" />
+  <link rel="stylesheet" href="css/tk.css" />
 
   <!-- Blockly (генератор Python — власний, у app.js; CDN python.min.js
        прибрано: у Blockly 12.x/CDN він або відсутній/недоступний, або
@@ -33,9 +35,22 @@
 <script src="js/extensions/pico-serial.js"></script>
 <script src="js/extensions/pico-library-blocks.js"></script>
 <script src="js/extensions/pico-uf2.js"></script>
+<script src="js/extensions/microbit-libs.js"></script>
+<script src="js/extensions/microbit-hex.js"></script>
+<script src="js/extensions/microbit-panel.js"></script>
 <script src="js/extensions/pico-board-panel.js"></script>
 <script src="js/extensions.js"></script>
+  <script src="lessons/examples/catalog.js"></script>
+  <script src="lessons/python_basics/catalog.js"></script>
+  <script src="lessons/turtle/catalog.js"></script>
+  <script src="lessons/tkinter/catalog.js"></script>
+  <script src="lessons/pico/catalog.js"></script>
+  <script src="lessons/esp32/catalog.js"></script>
+  <script src="lessons/esp8266/catalog.js"></script>
+  <script src="lessons/esp01/catalog.js"></script>
+  <script src="lessons/microbit/catalog.js"></script>
   <script src="lessons/catalog.js"></script>
+  <script src="js/lesson-packs.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/extensions/esp32-utils.js"></script>
   <script src="js/extensions/machine-import.js"></script>
@@ -64,6 +79,7 @@
   <button id="menuBtn" class="hamburger-btn" data-i18n-title="title_menu">☰</button>
   <h1 class="htext"><span data-i18n="header_title">uPyth</span><img class="brand-logo" src="assets/icons/logo_turtle.svg" alt="" width="44" height="28"></h1>
   <span id="versionBtn" class="version-chip"></span>
+  <button id="projectChip" type="button" class="project-chip" style="display:none" data-i18n-title="title_project_chip"></button>
 
   <div id="menuDropdown" class="menu-dropdown" style="display:none">
     <button id="newProjectBtn" data-i18n="btn_new_project" data-i18n-title="title_new_project">🆕 New Project</button>
@@ -90,6 +106,7 @@
   <!-- Кнопка «Підтримати» тимчасово прихована (сторінка donate.html ще не готова).
   <button id="donateBtn" class="hamburger-btn" data-i18n-title="title_donate" style="width:auto;padding:0 10px;font-size:13px" onclick="window.location.href='donate.html'">💵 <span data-i18n="btn_donate">Donate</span></button>
   -->
+  <button id="myProjectsBtn" class="hamburger-btn" data-i18n-title="title_my_projects" style="width:auto;padding:0 10px;font-size:13px">🗂 <span data-i18n="btn_my_projects">My projects</span></button>
   <button id="lessonsBtn" class="hamburger-btn" data-i18n-title="title_lessons" style="width:auto;padding:0 10px;font-size:13px">📖 <span data-i18n="btn_lessons">Lessons</span></button>
   <button id="lessonTheoryBtn" class="hamburger-btn" data-i18n-title="title_lesson_theory" style="width:auto;padding:0 10px;font-size:13px">📘 <span data-i18n="btn_lesson_theory">Theory</span></button>
   <button id="helpBtn" class="hamburger-btn" data-i18n-title="title_help">?</button>
@@ -138,7 +155,7 @@
     <div class="content">
       <div id="codeWrap">
         <pre id="codeHighlight" aria-hidden="true"><code id="codeHighlightInner"></code></pre>
-        <textarea id="code" spellcheck="false"></textarea>
+        <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
       </div>
     </div>
     <div class="note">
@@ -370,6 +387,16 @@
 <script src="src/core/panels.js"></script>
 <script src="js/extensions/pwm-blocks.js"></script>
 <script src="js/extensions/wifi-blocks.js"></script>
+<script src="js/my-projects.js"></script>
+<script src="js/tk/tk-colors.js"></script>
+<script src="js/tk/tk-layout.js"></script>
+<script src="js/tk/tk-canvas.js"></script>
+<script src="js/tk/tk-text.js"></script>
+<script src="js/tk/tk-menu.js"></script>
+<script src="js/tk/tk-engine.js"></script>
+<script src="js/tk/tk-py-files.js"></script>
+<script src="js/tk/tk-skulpt.js"></script>
+<script src="js/pinouts.js"></script>
 <script src="src/core/ui.js"></script>
 </body>
 </html>

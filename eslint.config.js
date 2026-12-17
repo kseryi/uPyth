@@ -51,7 +51,7 @@ module.exports = [
 
     // Власний браузерний код: src/core/**, js/*.js, js/extensions/**, js/locales/**
     {
-        files: ['src/core/**/*.js', 'js/*.js', 'js/extensions/**/*.js', 'js/locales/**/*.js'],
+        files: ['src/core/**/*.js', 'js/*.js', 'js/extensions/**/*.js', 'js/locales/**/*.js', 'js/tk/**/*.js'],
         languageOptions: {
             sourceType: 'script',
             ecmaVersion: 2021,

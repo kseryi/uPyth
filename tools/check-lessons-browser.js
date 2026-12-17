@@ -14,9 +14,8 @@ const status = arg('status', 'all');
 const jobs = Number(arg('jobs', '4'));
 const out = arg('out', '');
 
-const cat = {};
-new Function('window', fs.readFileSync(path.join(root, 'lessons/catalog.js'), 'utf8'))(cat);
-const lessons = cat.LESSON_CATALOG.lessons.filter(l => (!only || only.includes(l.id)) && (status === 'all' || (l.status || 'published') === status));
+const CATALOG = require('../tests/helpers/load-catalog.js').loadCatalog();
+const lessons = CATALOG.lessons.filter(l => (!only || only.includes(l.id)) && (status === 'all' || (l.status || 'published') === status));
 
 const MIME = { '.htm': 'text/html', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.zip': 'application/zip', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
@@ -60,7 +59,7 @@ async function checkOne(browser, port, l) {
     } catch (e) { r.fatal = String(e.message || e).slice(0, 140); }
     r.errors = errors;
     await ctx.close();
-    const board = ['pico', 'esp32', 'esp8266', 'esp01'].includes(l.category) ? l.category : null;
+    const board = ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'].includes(l.category) ? l.category : null;
     r.ok = !r.fatal && r.opened === true && r.blocks > 0 && r.raw.length === 0 && r.roundtrip && !errors.length && (!board || r.mcu === board);
     return r;
 }
@@ -92,7 +91,7 @@ async function checkOne(browser, port, l) {
         if (r.raw && r.raw.length) why.push('сірих блоків: ' + r.raw.length);
         if (r.roundtrip === false) why.push('код після розбору відрізняється' + (r.parseError ? ' (' + r.parseError + ')' : ''));
         if (r.errors && r.errors.length) why.push('помилки сторінки: ' + r.errors.slice(0, 2).join(' | '));
-        if (r.mcu !== undefined && ['pico', 'esp32', 'esp8266', 'esp01'].includes(r.category) && r.mcu !== r.category) why.push('плата: ' + r.mcu);
+        if (r.mcu !== undefined && ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'].includes(r.category) && r.mcu !== r.category) why.push('плата: ' + r.mcu);
         console.log(' - ' + r.id + ': ' + why.join('; '));
     }
     if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1));

@@ -29,6 +29,14 @@ MAPPING = [
     ("sdcard", "sdcard.py"),
     ("waveshareMD", "waveshareMD.py"),
     ("webserver", "webserver.py"),
+    # BBC micro:bit
+    ("mb_servo", "mb_servo.py"),
+    ("mb_hcsr04", "mb_hcsr04.py"),
+    ("mb_dht11", "mb_dht11.py"),
+    ("mb_lcd1602", "mb_lcd1602.py"),
+    ("mb_ssd1306", "mb_ssd1306.py"),
+    ("maqueen", "maqueen.py"),
+    ("mecanum", "mecanum_v2.py"),
 ]
 
 HEADER = """// =====================================================================

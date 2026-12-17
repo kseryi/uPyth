@@ -34,9 +34,31 @@ async function ensureLibrariesFromCurrentCode() {
 // "📖 Уроки". Узагальнена версія колишньої loadExample() — приймає БУДЬ-ЯКИЙ
 // XML-текст замість єдиної вбудованої константи, оскільки тепер уроків
 // (потенційно) багато, а не один "Приклад" у спадному меню.
+// Назви уроку різними мовами з <lesson><title lang="…">; null, якщо їх немає
+function lessonTitlesFromXml(xmlText) {
+    try {
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        const node = doc.getElementsByTagName('lesson')[0];
+        if (!node) return null;
+        const titles = {};
+        Array.from(node.getElementsByTagName('title')).forEach(n => { const v = n.textContent.trim(); if (v) titles[n.getAttribute('lang') || 'uk'] = v; });
+        return Object.keys(titles).length ? titles : null;
+    } catch (_) { return null; }
+}
 window.loadLessonXml = async function loadLessonXml(xmlText, lessonName) {
     if (!xmlText) return false;
+    const UP = window.UpyProjects;
+    // «Мої проєкти»: урок відкривається як окремий проєкт (або замінює порожній / ще не змінений), блоки не губляться
+    if (UP && typeof UP.mode === 'function' && UP.mode() === 'ready') {
+        const titles = lessonTitlesFromXml(xmlText);
+        const cur = window.__currentLang || 'uk';
+        return UP.importAsNewProject(titles && (titles[cur] || titles.uk) || lessonName, () => loadLessonXmlCore(xmlText), 'lesson', { titles });
+    }
     if (workspaceHasBlocks() && !confirm(t('confirm_load_example'))) return false;
+    await loadLessonXmlCore(xmlText);
+    return true;
+};
+async function loadLessonXmlCore(xmlText) {
     await applyBoardFromXml(xmlText);
     if (window.ensureModulesForXmlText) await window.ensureModulesForXmlText(xmlText);
     // Бібліотеки за import у уроці — так само, як у завантаженні проєкту (lesson-load-fix)
@@ -59,8 +81,7 @@ window.loadLessonXml = async function loadLessonXml(xmlText, lessonName) {
     refreshCode();
     await ensureLibrariesFromCurrentCode();
     setStatus(t('status_example_loaded'), 'ready');
-    return true;
-};
+}
 
 // ================= SAVE / LOAD у файл .xml, DOWNLOAD .py =================
 // IMPROVEMENT #2: реальне збереження/завантаження проєкту як XML-файлу
@@ -83,7 +104,7 @@ function applyProjectExtrasFromXml(xmlText) {
 }
 
 // Плата, для якої зроблено проєкт/урок: тег <board id="…"/> у XML (і поле board у маніфесті ZIP)
-const KNOWN_BOARDS = ['pico', 'esp32', 'esp8266', 'esp01'];
+const KNOWN_BOARDS = ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'];
 function addBoardToDom(dom) {
     const id = (window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU()) || 'pico';
     // createElementNS є у документа, а не у елемента <xml>
@@ -106,6 +127,26 @@ async function applyBoardFromXml(xmlText) {
     finally { window.UPY_SUPPRESS_REPARSE = false; }
     return board;
 }
+// Ім'я файлу «Зберегти .xml»: за назвою активного проєкту (без символів, заборонених у іменах файлів)
+let currentProjectFileBase = 'project';
+window.setProjectFileBase = function (name) {
+    // eslint-disable-next-line no-control-regex
+    const clean = String(name || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_').replace(/\s+/g, ' ').trim();
+    currentProjectFileBase = clean || 'project';
+};
+function projectFileName() { return currentProjectFileBase + '.xml'; }
+// Назва проєкту з XML: назва уроку (<lesson><title lang>) у поточній мові або, за браком, будь-яка
+function projectNameFromXml(xmlText) {
+    try {
+        const doc = new DOMParser().parseFromString(String(xmlText), 'text/xml');
+        const lesson = doc.getElementsByTagName('lesson')[0];
+        if (!lesson) return '';
+        const titles = Array.from(lesson.getElementsByTagName('title'));
+        const code = (typeof currentLang === 'function' && currentLang()) || 'uk';
+        const hit = titles.find(n => n.getAttribute('lang') === code) || titles[0];
+        return hit ? hit.textContent.trim() : '';
+    } catch (e) { return ''; }
+}
 function saveProjectXml() {
     try {
         const dom = Blockly.Xml.workspaceToDom(workspace);
@@ -114,12 +155,51 @@ function saveProjectXml() {
         addBoardToDom(dom);
         UpyHooks.emit('projectSave', dom);
         const xml = Blockly.Xml.domToPrettyText(dom);
-        downloadTextFile(xml, 'project.xml', 'application/xml');
+        downloadTextFile(xml, projectFileName(), 'application/xml');
         setStatus(t('status_project_saved'), 'done');
+        // «Мої проєкти»: позначаємо, що актуальний стан збережено у файл
+        if (window.UpyProjects && typeof window.UpyProjects.markExported === 'function') window.UpyProjects.markExported();
     } catch (e) {
         console.error(e);
         setStatus(t('status_save_failed'), 'error');
     }
+}
+// Завантажує повний XML проєкту в полотно: плата → модулі → бібліотеки → блоки → теорія.
+// opts.quiet — без статусу й без відкриття панелі теорії (відкат після помилки). Кидає виняток при помилці.
+async function loadProjectXmlText(xmlText, opts) {
+    const quiet = !!(opts && opts.quiet);
+    // Забуваємо урок і теорію попереднього проєкту, щоб вони не потрапили у збереження цього
+    if (typeof window.resetLessonPanel === 'function') window.resetLessonPanel();
+    // Вимога #7: модулі, чиї блоки є у файлі, вмикаються автоматично.
+    await applyBoardFromXml(xmlText);
+    if (window.ensureModulesForXmlText) await window.ensureModulesForXmlText(xmlText);
+    // Бібліотеки (hcsr04, neopixel, webserver …) вмикаємо за блоками import — так само, як при вставці коду.
+    // Спершу чекаємо на pico.js (esp32.js довантажує його без очікування), інакше вибір бібліотек мовчки пропускається.
+    if (window.ensureLibrariesForCode) {
+        try { await (window.UPY_SCRIPT_PROMISES && window.UPY_SCRIPT_PROMISES['js/extensions/pico.js']); } catch (e) { /* без бібліотек */ }
+        await window.ensureLibrariesForCode(importLinesFromXml(xmlText));
+        if (window.syncLibraryCategories) window.syncLibraryCategories();
+    }
+    suppressAutoRefresh = true;
+    suppressFunctionFieldSync = true; // FIX (round-trip bug): найважливіше місце — саме тут раніше "губились" call_function.FUNC / function_parameter.PARAM_NAME / tk_create_button.ONCLICK при звичайному завантаженні збереженого .xml. Див. коментар біля registerFunctionBlockWatcher() у blocks-turtle.js.
+    try {
+        workspace.clear();
+        Blockly.Xml.domToWorkspace(xmlTextToDom(xmlText), workspace);
+        applyProjectExtrasFromXml(xmlText);
+    } finally {
+        suppressAutoRefresh = false;
+        suppressFunctionFieldSync = false;
+    }
+    if (window.__syncFunctionFields) window.__syncFunctionFields();
+    refreshCode();
+    await ensureLibrariesFromCurrentCode();
+    if (quiet) {
+        if (typeof window.restoreLessonState === 'function') window.restoreLessonState(xmlText);
+        return;
+    }
+    setStatus(t('status_project_loaded'), 'ready');
+    // Якщо у файлі є вбудована теорія — показуємо панель (js/lesson-panel.js).
+    if (typeof window.onProjectXmlLoaded === 'function') window.onProjectXmlLoaded(xmlText);
 }
 function handleProjectFileUpload(evt) {
     const file = evt.target.files[0];
@@ -127,33 +207,16 @@ function handleProjectFileUpload(evt) {
     const reader = new FileReader();
     reader.onload = async () => {
         try {
+            const UP = window.UpyProjects;
+            if (UP && typeof UP.mode === 'function' && UP.mode() === 'ready') {
+                // «Мої проєкти»: файл відкривається як новий проєкт, поточна робота лишається у списку
+                let name = projectNameFromXml(reader.result) || file.name.replace(/\.[^.]+$/, '').trim();
+                if (!name || name.toLowerCase() === 'project') name = await UP.autoName();
+                await UP.importAsNewProject(name, () => loadProjectXmlText(reader.result), 'file');
+                return;
+            }
             if (workspaceHasBlocks() && !confirm(t('confirm_load_xml'))) return;
-            // Вимога #7: модулі, чиї блоки є у файлі, вмикаються автоматично.
-            await applyBoardFromXml(reader.result);
-            if (window.ensureModulesForXmlText) await window.ensureModulesForXmlText(reader.result);
-            // Бібліотеки (hcsr04, neopixel, webserver …) вмикаємо за блоками import — так само, як при вставці коду.
-            // Спершу чекаємо на pico.js (esp32.js довантажує його без очікування), інакше вибір бібліотек мовчки пропускається.
-            if (window.ensureLibrariesForCode) {
-                try { await (window.UPY_SCRIPT_PROMISES && window.UPY_SCRIPT_PROMISES['js/extensions/pico.js']); } catch (e) { /* без бібліотек */ }
-                await window.ensureLibrariesForCode(importLinesFromXml(reader.result));
-                if (window.syncLibraryCategories) window.syncLibraryCategories();
-            }
-            suppressAutoRefresh = true;
-            suppressFunctionFieldSync = true; // FIX (round-trip bug): найважливіше місце — саме тут раніше "губились" call_function.FUNC / function_parameter.PARAM_NAME / tk_create_button.ONCLICK при звичайному завантаженні збереженого .xml. Див. коментар біля registerFunctionBlockWatcher() у blocks-turtle.js.
-            try {
-                workspace.clear();
-                Blockly.Xml.domToWorkspace(xmlTextToDom(reader.result), workspace);
-        applyProjectExtrasFromXml(reader.result);
-            } finally {
-                suppressAutoRefresh = false;
-                suppressFunctionFieldSync = false;
-            }
-            if (window.__syncFunctionFields) window.__syncFunctionFields();
-            refreshCode();
-            await ensureLibrariesFromCurrentCode();
-            setStatus(t('status_project_loaded'), 'ready');
-            // Якщо у файлі є вбудована теорія — показуємо панель (js/lesson-panel.js).
-            if (typeof window.onProjectXmlLoaded === 'function') window.onProjectXmlLoaded(reader.result);
+            await loadProjectXmlText(reader.result);
         } catch (e) {
             console.error(e);
             setStatus(t('status_invalid_xml'), 'error');
@@ -174,7 +237,7 @@ function downloadPy() {
 // Перезавантаження сторінки цього не чіпає (стан проєкту відновлюється з автозбереження).
 function resetAllProjectState() {
     if (typeof window.resetLessonPanel === 'function') window.resetLessonPanel();
-    ['pico', 'esp32', 'esp8266', 'esp01'].forEach(b => {
+    ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'].forEach(b => {
         try { localStorage.removeItem('uPy.' + b + '.selectedLibs'); } catch { /* ignore */ }
     });
     const enabled = Object.keys(window.UPY_EXTENSIONS_ENABLED || {}).filter(k => window.UPY_EXTENSIONS_ENABLED[k]);
@@ -183,17 +246,29 @@ function resetAllProjectState() {
     });
     try { localStorage.setItem('uPy.enabledExtensions', '[]'); } catch { /* ignore */ }
 }
-function newProject() {
-    if (workspaceHasBlocks() && !confirm(t('confirm_new_project'))) {
-        return;
-    }
+// Скидає полотно і весь стан проєкту до порожнього (без запитів); викликається з newProject() і «Мої проєкти»
+function resetProjectRuntime() {
+    try { clearTurtle(); } catch (e) { /* ignore */ }
+    currentTurtleName = 't';
+    lastSyncedCode = null;
+}
+function clearProjectWorkspace() {
     workspace.clear();
     try { localStorage.removeItem(AUTOSAVE_KEY); } catch {}
     resetAllProjectState();
-    clearTurtle();
-    currentTurtleName = 't';
-    lastSyncedCode = null;
+    resetProjectRuntime();
     refreshCode();
+}
+async function newProject() {
+    const UP = window.UpyProjects;
+    // «Мої проєкти»: попередній проєкт уже збережено автоматично, тож підтвердження не потрібне
+    if (UP && typeof UP.mode === 'function' && UP.mode() === 'ready') {
+        await UP.newProject();
+        return;
+    }
+    if (workspaceHasBlocks() && !confirm(t('confirm_new_project'))) {
+        return;
+    }
+    clearProjectWorkspace();
     setStatus(t('status_new_project'), 'ready');
 }
-

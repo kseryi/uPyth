@@ -339,7 +339,20 @@ function xmlTextToDom(text) {
 // ================= AUTOSAVE (крашрекавері у фоні) =================
 const AUTOSAVE_KEY = 'uPy.autosave.xml';
 
+// Повний текст проєкту (блоки + теорія + плата + додаткові частини): так само, як у «Save .xml».
+// Єдине джерело для «Мої проєкти» (js/my-projects.js) і для відбитків «збережено у файл».
+function buildProjectXmlText() {
+    const dom = Blockly.Xml.workspaceToDom(workspace);
+    if (typeof window.augmentProjectDom === 'function') window.augmentProjectDom(dom);
+    if (typeof addBoardToDom === 'function') addBoardToDom(dom);
+    UpyHooks.emit('projectSave', dom);
+    return Blockly.Xml.domToText(dom);
+}
+
 function autoSaveWorkspace() {
+    // Є сховище «Мої проєкти» (IndexedDB) — пишемо в активний проєкт; localStorage лишається запасним варіантом
+    const UP = window.UpyProjects;
+    if (UP && typeof UP.mode === 'function' && UP.mode() !== 'unavailable') { UP.autosave(); return; }
     try {
         const dom = Blockly.Xml.workspaceToDom(workspace);
         // Теорія і назва уроку (js/lesson-panel.js) — так само, як у «Save .xml»,
@@ -356,8 +369,16 @@ window.scheduleAutosave = function () {
     autosaveTimer = setTimeout(autoSaveWorkspace, 500);
 };
 async function restoreAutoSavedWorkspace() {
+    const UP = window.UpyProjects;
+    let fromProjects = false;
     try {
-        const xml = localStorage.getItem(AUTOSAVE_KEY);
+        let xml = null;
+        // «Мої проєкти»: відновлюємо активний проєкт; якщо сховище недоступне — старе автозбереження
+        if (UP && typeof UP.init === 'function') {
+            await UP.init();
+            if (UP.mode() === 'ready') { xml = await UP.loadActiveXml(); fromProjects = true; }
+        }
+        if (!fromProjects) xml = localStorage.getItem(AUTOSAVE_KEY);
         if (!xml) return;
         // Вимога #7: якщо збережений проєкт містить блоки якогось модуля
         // (Turtle/Tkinter/Pico), спершу вмикаємо цей модуль — інакше
@@ -367,6 +388,9 @@ async function restoreAutoSavedWorkspace() {
         if (window.UPY_SCRIPT_PROMISES) await Promise.allSettled(Object.values(window.UPY_SCRIPT_PROMISES));
         suppressFunctionFieldSync = true; // FIX: див. коментар біля registerFunctionBlockWatcher() у blocks-turtle.js
         try {
+            // Збережений проєкт — джерело істини: усе, що з'явилось на полотні раніше (наприклад, браузер сам відновив текст у полі коду
+            // і він розібрався в блоки), прибираємо, інакше програма задвоюється при кожному відкритті сторінки
+            workspace.clear();
             Blockly.Xml.domToWorkspace(xmlTextToDom(xml), workspace);
         applyProjectExtrasFromXml(xml);
         } finally {
@@ -375,7 +399,9 @@ async function restoreAutoSavedWorkspace() {
         if (window.__syncFunctionFields) window.__syncFunctionFields();
         // Відновлюємо урок і теорію, але панель не відкриваємо: вчитель її не просив.
         if (typeof window.restoreLessonState === 'function') window.restoreLessonState(xml);
+        if (fromProjects) await UP.rebaseAfterLoad();
     } catch (e) { console.warn('Auto-restore failed:', e); }
+    finally { if (UP && typeof UP.endRestore === 'function') UP.endRestore(); }
 }
 function workspaceHasBlocks() {
     return workspace && workspace.getAllBlocks(false).length > 0;

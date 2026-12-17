@@ -251,11 +251,13 @@ function tokenizeLines(code, quiet) {
     //   NeoPixel(machine.Pin(0), 8)
     // стають одним логічним рядком ще ДО розпізнавання команд.
     const parenMerged = [];
-    let buf = null, stack = [];
+    const parenLine = [];   // фізичний номер першого рядка кожної логічної інструкції (для прикріплення коментарів)
+    let buf = null, stack = [], bufLine = 0, rawNo = 0;
     for (const raw of rawLines) {
+        rawNo++;
         if (buf === null) {
             if (raw.trim() === '') continue;
-            buf = raw;
+            buf = raw; bufLine = rawNo;
             stack = scanBracketStack(raw, []);
         } else {
             // Явний перенос рядка символом \ (Python line continuation):
@@ -271,7 +273,7 @@ function tokenizeLines(code, quiet) {
             autoFixes.push('merged_broken_line');
         }
         if (stack.length > 0 || endsWithContinuationToken(buf) || /\\\s*$/.test(buf)) continue; // ще не завершено — чекаємо продовження
-        parenMerged.push(buf);
+        parenMerged.push(buf); parenLine.push(bufLine);
         buf = null; stack = [];
     }
     if (buf !== null) {
@@ -284,7 +286,7 @@ function tokenizeLines(code, quiet) {
             buf += closing;
             autoFixes.push('autoclosed_bracket');
         }
-        parenMerged.push(buf);
+        parenMerged.push(buf); parenLine.push(bufLine);
     }
 
     // КРОК 2: захист від "розірваних" операторів на кшталт
@@ -294,14 +296,15 @@ function tokenizeLines(code, quiet) {
     // окремим Python-оператором — тому завжди безпечно приєднати його до
     // попереднього (це не ловиться кроком 1, бо дужки там уже збалансовані
     // в першому рядку).
-    const joined = [];
-    for (const line of parenMerged) {
+    const joined = [], joinedLine = [];
+    for (let pi = 0; pi < parenMerged.length; pi++) {
+        const line = parenMerged[pi];
         const trimmed = line.trim();
         if (trimmed.startsWith('.') && joined.length && joined[joined.length - 1].trim() !== '') {
             joined[joined.length - 1] += trimmed;
             autoFixes.push('joined_leading_dot');
         } else {
-            joined.push(line);
+            joined.push(line); joinedLine.push(parenLine[pi]);
         }
     }
 
@@ -316,7 +319,8 @@ function tokenizeLines(code, quiet) {
     const indentStack = [0];
     const result = [];
     let prevOpensBlock = false;
-    for (const line of joined) {
+    for (let ji = 0; ji < joined.length; ji++) {
+        const line = joined[ji];
         const trimmed = line.trim();
         if (trimmed === '') continue;
         const width = (line.match(/^ */) || [''])[0].length;
@@ -339,7 +343,7 @@ function tokenizeLines(code, quiet) {
             if (prevOpensBlock) indentStack.push(width);
             else autoFixes.push('fixed_indentation'); // зайвий пробіл — не новий блок
         }
-        result.push({ indent: indentStack.length - 1, text: normalized });
+        result.push({ indent: indentStack.length - 1, text: normalized, line: joinedLine[ji] });
         prevOpensBlock = /:$/.test(normalized);
     }
 
@@ -943,6 +947,8 @@ function fieldsXml(fields) {
 function leaf(type, fields, idx) {
     return { xml: `<block type="${type}">${fieldsXml(fields)}</block>`, nextIdx: idx + 1 };
 }
+// На micro:bit черепашки немає: x.forward()/x.left() — це методи інших об'єктів (робот тощо), а не блоки черепашки
+function onMicrobit() { return !!(window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU() === 'microbit'); }
 function leafWithValue(type, fields, values, idx) {
     const valuesXml = Object.entries(values).map(([k, expr]) => `<value name="${k}">${parseExpr(expr)}</value>`).join('');
     return { xml: `<block type="${type}">${fieldsXml(fields)}${valuesXml}</block>`, nextIdx: idx + 1 };
@@ -1087,7 +1093,23 @@ function xmlHasOrphans(xml) {
     }
 }
 function parseOneStatement(lines, idx, indent) {
+    // коментарі, що стоять до цієї інструкції (і кінцевий у її рядку), прикріплюються до її першого блока
+    let myComments = '';
+    const pc = window.__pendingComments;
+    const ln = lines[idx] && lines[idx].line;
+    if (pc && pc.length && ln) {
+        let k = 0;
+        while (k < pc.length && pc[k].line <= ln) k++;
+        if (k) myComments = pc.splice(0, k).map(c => c.text).join('\n');
+    }
     const result = parseOneStatementCore(lines, idx, indent);
+    if (myComments) {
+        if (result.xmls && result.xmls.length) result.xmls[0] = xmlWithComment(result.xmls[0], myComments);
+        else if (result.xml) result.xml = xmlWithComment(result.xml, myComments);
+    }
+    return checkStatementResult(lines, idx, result);
+}
+function checkStatementResult(lines, idx, result) {
     if (result.nextIdx === idx + 1 && !result.xmls && result.xml && result.xml.indexOf('<value name=') !== -1 && xmlHasOrphans(result.xml)) {
         window.__parseFallbacks++;
         return { xml: rawLineXml(lines[idx].text), nextIdx: idx + 1 };
@@ -1108,10 +1130,10 @@ function parseOneStatementCore(lines, idx, indent) {
 
     if ((m = text.match(/^(\w+)\s*=\s*turtle\.Turtle\(\)$/))) return leaf('create_turtle', { NAME: m[1] }, idx);
     if ((m = text.match(/^(\w+)\.speed\((.+)\)$/)) && !(window.UPY_SERVO_NAMES && window.UPY_SERVO_NAMES[m[1]])) { m = [m[0], m[2]]; return leafWithValue('set_speed', { NAME: currentTurtleName }, { SPEED: m[1] }, idx); }
-    if ((m = text.match(/^\w+\.forward\((.+)\)$/))) return leafWithValue('t_forward', {}, { DIST: m[1] }, idx);
-    if ((m = text.match(/^\w+\.backward\((.+)\)$/))) return leafWithValue('t_backward', {}, { DIST: m[1] }, idx);
-    if ((m = text.match(/^\w+\.left\((.+)\)$/))) return leafWithValue('t_left', {}, { ANGLE: m[1] }, idx);
-    if ((m = text.match(/^\w+\.right\((.+)\)$/))) return leafWithValue('t_right', {}, { ANGLE: m[1] }, idx);
+    if ((m = text.match(/^(\w+)\.forward\((.+)\)$/)) && !(window.UPY_NON_TURTLE_NAMES && window.UPY_NON_TURTLE_NAMES[m[1]]) && !onMicrobit()) { m = [m[0], m[2]]; return leafWithValue('t_forward', {}, { DIST: m[1] }, idx); }
+    if ((m = text.match(/^(\w+)\.backward\((.+)\)$/)) && !(window.UPY_NON_TURTLE_NAMES && window.UPY_NON_TURTLE_NAMES[m[1]]) && !onMicrobit()) { m = [m[0], m[2]]; return leafWithValue('t_backward', {}, { DIST: m[1] }, idx); }
+    if (!onMicrobit() && (m = text.match(/^\w+\.left\((.+)\)$/))) return leafWithValue('t_left', {}, { ANGLE: m[1] }, idx);
+    if (!onMicrobit() && (m = text.match(/^\w+\.right\((.+)\)$/))) return leafWithValue('t_right', {}, { ANGLE: m[1] }, idx);
     // Координати. Синоніми (setpos, setposition) розпізнаються як goto: після синхронізації
     // код переписується канонічно (goto, pos), тож учень бачить одну назву.
     if ((m = text.match(/^\w+\.(?:goto|setpos|setposition)\((.+)\)$/))) {
@@ -1428,7 +1450,7 @@ function tokenizeAst(code) {
     for (const it of items) {
         while (stack.length > 1 && it.indent < stack[stack.length - 1]) stack.pop();
         if (it.indent > stack[stack.length - 1]) stack.push(it.indent);
-        out.push({ indent: stack.length - 1, text: it.text });
+        out.push({ indent: stack.length - 1, text: it.text, line: it.line });
     }
     if (allFixes.length && typeof window.reportCodeAutoFixes === 'function') {
         window.reportCodeAutoFixes(Array.from(new Set(allFixes)));
@@ -1436,6 +1458,43 @@ function tokenizeAst(code) {
     return out;
 }
 
+// ---- Коментарі → поле comment блока ----
+// Повертає [{line, text}] — повнорядкові й кінцеві коментарі (поза рядковими літералами та потрійними лапками).
+function extractComments(code) {
+    const out = [];
+    const phys = String(code).replace(/\t/g, '    ').split('\n').map(l => l.replace(/\r$/, ''));
+    let inTriple = null;
+    for (let i = 0; i < phys.length; i++) {
+        const line = phys[i];
+        if (inTriple) {
+            if (line.includes(inTriple)) inTriple = null;
+            continue;
+        }
+        const code0 = stripInlineComment(line);
+        const rest = line.slice(code0.length);
+        const m = rest.match(/^#\s?(.*)$/);
+        if (m) out.push({ line: i + 1, text: m[1].replace(/\s+$/, '') });
+        // початок багаторядкового рядка (непарна кількість потрійних лапок)
+        const dq = (code0.match(/"""/g) || []).length % 2 === 1;
+        const sq = (code0.match(/'''/g) || []).length % 2 === 1;
+        if (dq) inTriple = '"""'; else if (sq) inTriple = "'''";
+    }
+    return out;
+}
+function xmlWithComment(xml, text) {
+    if (!xml || !text) return xml;
+    return xml.replace(/^<block\b[^>]*>/, m => m + '<comment pinned="false" h="80" w="200">' + escapeXml(text) + '</comment>');
+}
+
+function hasStartComment(code) {
+    const first = String(code).split('\n').map(l => l.trim()).find(l => l !== '');
+    if (!first || first[0] !== '#') return false;
+    const text = first.replace(/^#\s*/, '').trim().toLowerCase();
+    const names = new Set();
+    try { Object.values(window.UPY_LOCALES || {}).forEach(d => d && d.flag_start_comment && names.add(String(d.flag_start_comment).toLowerCase())); } catch (_) { /* без локалей */ }
+    if (typeof t === 'function') names.add(String(t('flag_start_comment')).toLowerCase());
+    return names.has(text);
+}
 function pythonToBlocklyXml(code) {
     UpyHooks.emit('parseStart', code);   // скидання контексту імпорту
     window.__parseFallbacks = 0;
@@ -1444,12 +1503,25 @@ function pythonToBlocklyXml(code) {
     // nextIdx ігнорували — усе після першого рядка з "неочікуваним" відступом
     // мовчки зникало з блоків. Тепер обходимо ВЕСЬ код до кінця.
     const blockXmls = [];
+    window.__pendingComments = extractComments(code);
+    // Єдиний коментар, що стає блоком, — «Старт програми» (будь-якою мовою) першим рядком; решта коментарів ігнорується
+    if (hasStartComment(code) && Blockly.Blocks && Blockly.Blocks['flag_start']) {
+        blockXmls.push('<block type="flag_start"></block>');
+        const firstNo = String(code).split('\n').findIndex(l => l.trim() !== '') + 1;
+        window.__pendingComments = window.__pendingComments.filter(c => c.line !== firstNo);   // «Старт програми» — це блок, а не коментар
+    }
     let idx = 0;
     while (idx < lines.length) {
         const result = parseOneStatement(lines, idx, lines[idx].indent);
         if (result.xmls) blockXmls.push(...result.xmls);
         else blockXmls.push(result.xml);
         idx = result.nextIdx > idx ? result.nextIdx : idx + 1;
+    }
+    // Коментарі після останньої інструкції: прикріплюємо до останнього верхнього блока, щоб не губились
+    const tail = window.__pendingComments.splice(0).map(c => c.text).join('\n');
+    if (tail && blockXmls.length) {
+        const li = blockXmls.length - 1;
+        blockXmls[li] = blockXmls[li].replace(/^(<block\b[^>]*>)(?:<comment[^>]*>([^<]*)<\/comment>)?/, (m, open, old) => open + '<comment pinned="false" h="80" w="200">' + (old ? old + '\n' : '') + escapeXml(tail) + '</comment>');
     }
     return `<xml xmlns="https://developers.google.com/blockly/xml">${chainBlocks(blockXmls)}</xml>`;
 }
@@ -1463,7 +1535,7 @@ function statementUnits(ws) {
         while (b) {
             const fn = PY[b.type];
             const r = fn ? fn(b) : '';
-            units.push({ block: b, code: Array.isArray(r) ? r[0] : r });
+            units.push({ block: b, code: (window.__commentPrefix ? window.__commentPrefix(b) : '') + (Array.isArray(r) ? r[0] : r) });
             b = b.getNextBlock();
         }
     }

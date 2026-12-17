@@ -7,7 +7,7 @@
 
 Навчальне середовище для вивчення Python через блоки (Blockly) з
 підтримкою Turtle-графіки, Tkinter-подібного GUI та плат Raspberry Pi Pico / Pico W,
-ESP32, ESP8266 і ESP-01 (MicroPython). Код і робочу область можна редагувати в обидва боки —
+ESP32, ESP8266, ESP-01 і BBC micro:bit (MicroPython). Код і робочу область можна редагувати в обидва боки —
 зміна блоків оновлює текст Python, і навпаки.
 
 ## Документація (версія 0.2.0, 1 грудня 2026)
@@ -61,7 +61,7 @@ js/
   theory-editor.js          Редактор теорії (Markdown, зображення, код Python)
   theory-markdown.js        Безпечний рендер теорії (підмножина Markdown)
 libraries/                Реальний код MicroPython-бібліотек для Pico (див. libraries/README.md)
-lessons/                  каталог (catalog.js) і пакети уроків .zip з теорією uk/en (див. lessons/README.md)
+lessons/                  каталог (catalog.js + lessons/<категорія>/catalog.js) і пакети уроків .zip з теорією uk/en (див. lessons/README.md)
 assets/icons/             Іконки
 assets/boards/            Зображення плат
 docs/uk, docs/en         Документація (українською та англійською)
@@ -99,7 +99,7 @@ npm run lint:fix   # авто-виправлення того, що можна �
 
 ## Відомі обмеження
 
-- **Підключення до плат (Raspberry Pi Pico, ESP32, ESP8266, ESP-01) працює лише в
+- **Підключення до плат (Raspberry Pi Pico, ESP32, ESP8266, ESP-01, micro:bit) працює лише в
   Chrome/Edge** — з'єднання з платою йде через Web Serial API, якого
   немає у Firefox і Safari. Решта середовища (блоки, Turtle, Tkinter)
   від браузера не залежить. Деталі й запланований шлях вирішення
@@ -110,7 +110,8 @@ npm run lint:fix   # авто-виправлення того, що можна �
 
 - [`HOW_TO_ADD_BLOCKS.md`](HOW_TO_ADD_BLOCKS.md) — покроково, як додати новий блок
 - [`CHANGELOG.uk.md`](CHANGELOG.uk.md) — історія змін (англійською: [`CHANGELOG.md`](CHANGELOG.md))
-- [`NOTICE.md`](NOTICE.md) — ліцензії сторонніх бібліотек (Blockly, Skulpt, MicroPython-lib)
+- [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) — усі сторонні компоненти й ліцензії; тексти — у [`LICENSES/`](LICENSES/README.md)
+- [`NOTICE.md`](NOTICE.md) — посилання на ліцензії та обмеження браузерів для Pico
 - [`libraries/README.md`](libraries/README.md) — джерела бібліотек для Pico
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — як долучитись до розробки
 - [`SECURITY.md`](SECURITY.md) — як повідомити про вразливість
@@ -119,6 +120,13 @@ npm run lint:fix   # авто-виправлення того, що можна �
 
 ## Ліцензія
 
-MIT для власного коду проєкту — див. [`LICENSE`](LICENSE). Сторонній
-код (Blockly, Skulpt, MicroPython-lib) має власні ліцензії — див.
-[`NOTICE.md`](NOTICE.md).
+uPyth поширюється за **двома ліцензіями**, залежно від виду матеріалу:
+
+| Матеріал | Ліцензія | Текст |
+|---|---|---|
+| Програма: середовище, блоки, інтерпретатор, інтерфейс, власні бібліотеки для Pico | **MIT** | [`LICENSE`](LICENSE) |
+| Навчальний контент: тексти уроків, завдання, скриншоти й малюнки | **CC BY-NC-SA 4.0** (авторство, некомерційно, однакові умови) | [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md) |
+| Сторонній код, шрифти й бібліотеки | власні ліцензії (MIT, Apache 2.0, SIL OFL 1.1, …) | [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md), [`NOTICE.md`](NOTICE.md) |
+
+Уроки можна переробляти для власних занять, якщо вказати автора й не використовувати їх комерційно.
+Код програм усередині уроків можна вільно використовувати за умовами MIT.

@@ -19,6 +19,8 @@ function stopRun() {
     // Два незалежні механізми (будь-який зупинить програму): ліміт Skulpt = 0 і
     // обробник призупинень у runCodeInner (перевіряє stopRequested).
     if (typeof Sk !== 'undefined') Sk.execLimit = 0;
+    // Закриваємо вікна tkinter: так завершується mainloop(), що чекає подій
+    if (typeof UpyTkBridge !== 'undefined') UpyTkBridge.stop();
     outf('\n[' + t('status_stopped') + ']\n');
 }
 

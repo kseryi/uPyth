@@ -1,13 +1,12 @@
 # Сторонній код у цьому репозиторії
 
-Ліцензія `LICENSE` (MIT) стосується лише **власного** коду проєкту.
-Нижче — усі сторонні залежності та їхні ліцензії.
+Ліцензія [`LICENSE`](LICENSE) (MIT) стосується **програмного коду** проєкту. Навчальний контент —
+[`LICENSE-CONTENT.md`](LICENSE-CONTENT.md) (CC BY-NC-SA 4.0).
 
-| Що | Де | Ліцензія | Джерело |
-|---|---|---|---|
-| Blockly | `js/blockly.min.js` (vendored) | Apache License 2.0 | https://github.com/google/blockly |
-| Skulpt 1.2.0 | `js/vendor/skulpt/` (vendored) | MIT | https://github.com/skulpt/skulpt |
-| MicroPython-lib (`ssd1306.py`, `umqtt/simple.py`, `umqtt/robust.py`) | `libraries/` | MIT | https://github.com/micropython/micropython-lib — деталі й точні шляхи джерел у `libraries/README.md` |
+**Повний перелік сторонніх компонентів** (Blockly, Skulpt, CodeMirror, esptool-js, jsPDF, шрифти Liberation,
+драйвери для плат), їхніх власників прав і ліцензій — у [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+Тексти ліцензій — у теці [`LICENSES/`](LICENSES/README.md). Джерела драйверів для плат — у
+[`libraries/README.md`](libraries/README.md).
 
 ## Відоме обмеження: Raspberry Pi Pico працює лише в Chrome/Edge
 
