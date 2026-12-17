@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-03-button",
+  "titles": {
+    "uk": "3. Кнопка та обробник",
+    "en": "3. A button and its handler"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Кнопка Button запускає код, коли на неї натискають.",
+    "en": "A Button runs code when it is pressed."
+  }
+}

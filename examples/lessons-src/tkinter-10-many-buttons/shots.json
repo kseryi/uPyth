@@ -1,0 +1,14 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": []
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "click": "Ківі"
+   }
+  ]
+ }
+]

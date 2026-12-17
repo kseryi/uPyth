@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-05-lambda-colors",
+  "titles": {
+    "uk": "5. Одна функція — багато кнопок: lambda",
+    "en": "5. One function, many buttons: lambda"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Світлофор: кнопки з аргументами для однієї функції через lambda.",
+    "en": "A traffic light: buttons pass arguments to one function using lambda."
+  }
+}

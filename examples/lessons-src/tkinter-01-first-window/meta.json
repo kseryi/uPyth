@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-01-first-window",
+  "titles": {
+    "uk": "1. Перше вікно",
+    "en": "1. The first window"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Досі наші програми працювали в консолі.",
+    "en": "So far our programs ran in the console."
+  }
+}

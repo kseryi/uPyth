@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-10-many-buttons",
+  "titles": {
+    "uk": "10. Кнопки в циклі і лічильник",
+    "en": "10. Buttons in a loop and a counter"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Чотири кнопки з однієї функції через цикл і lambda; змінна global для лічильника.",
+    "en": "Four buttons from one function using a loop and lambda; the global variable for a counter."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-07-entry",
+  "titles": {
+    "uk": "7. Поле вводу Entry",
+    "en": "7. The Entry field"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Entry — це рядок, у який користувач вводить текст.",
+    "en": "An Entry is a line where the user types text."
+  }
+}

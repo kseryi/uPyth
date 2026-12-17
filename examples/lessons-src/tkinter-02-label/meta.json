@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-02-label",
+  "titles": {
+    "uk": "2. Напис Label і pack",
+    "en": "2. The Label and pack"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Вікно без вмісту нудне.",
+    "en": "An empty window is boring."
+  }
+}

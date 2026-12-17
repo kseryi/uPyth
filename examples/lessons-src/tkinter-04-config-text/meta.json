@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-04-config-text",
+  "titles": {
+    "uk": "4. Зміна напису: config",
+    "en": "4. Changing a label: config"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Кнопка змінює текст напису під час роботи програми: метод config.",
+    "en": "A button changes a label’s text while the program runs: the config method."
+  }
+}

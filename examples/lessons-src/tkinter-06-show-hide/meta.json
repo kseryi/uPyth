@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-06-show-hide",
+  "titles": {
+    "uk": "6. Сховати й показати: pack_forget",
+    "en": "6. Hide and show: pack_forget"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Кнопки ховають і повертають напис; контейнер Frame для кнопок.",
+    "en": "Buttons hide and bring back a label; a Frame container for buttons."
+  }
+}

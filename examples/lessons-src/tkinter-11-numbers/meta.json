@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-11-numbers",
+  "titles": {
+    "uk": "11. Числа в полях: float і сума",
+    "en": "11. Numbers in fields: float and a sum"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Entry повертає рядок: перетворення на число, дії над числами, перехоплення помилок.",
+    "en": "Entry returns a string: converting to a number, arithmetic, catching errors."
+  }
+}

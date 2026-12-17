@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-08-greeting",
+  "titles": {
+    "uk": "8. Вітання за ім’ям: перевірка порожнього поля",
+    "en": "8. A greeting by name: an empty-field check"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Читаємо ім’я з Entry, перевіряємо чи не порожнє, виводимо привітання; очищення поля.",
+    "en": "We read a name from an Entry, check it is not empty, show a greeting; clearing the field."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-09-text-tools",
+  "titles": {
+    "uk": "9. Робота з текстом: довжина, пароль, регістр",
+    "en": "9. Working with text: length, password, case"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "len() для рахунку символів; show=\"*\" для пароля; upper() і lower().",
+    "en": "len() to count characters; show=\"*\" for a password; upper() and lower()."
+  }
+}

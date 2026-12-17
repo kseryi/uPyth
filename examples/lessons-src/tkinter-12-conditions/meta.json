@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-12-conditions",
+  "titles": {
+    "uk": "12. Умови у вікні, вкладені умови",
+    "en": "12. Conditions in a window, nested conditions"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Обробник може приймати рішення.",
+    "en": "A handler can make decisions."
+  }
+}
