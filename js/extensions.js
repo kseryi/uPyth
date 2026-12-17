@@ -44,7 +44,7 @@
 //      (функція, що за типом блоку визначає "цей блок — з мого модуля").
 
 // Взаємовиключні MCU-плати: одна вибрана одночасно
-const MCU_MODULES = ['pico', 'esp32', 'esp8266', 'esp01'];
+const MCU_MODULES = ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'];
 // Поточна MCU-плата (вибрана плитка) або null — для розпізнавачів, що мають працювати лише під свою плату
 window.UPY_CURRENT_MCU = () => MCU_MODULES.find(id => window.UPY_EXTENSIONS_ENABLED && window.UPY_EXTENSIONS_ENABLED[id]) || null;
 
@@ -87,7 +87,7 @@ function librariesFromImports(code) {
 }
 // Стандарт — Raspberry Pi Pico, якщо плата ще не вибрана; бібліотеки — лише ті, що підтримують вибрану плату
 // Спливаюче повідомлення (зникає самостійно), щоб користувач звернув увагу на код
-const BOARD_LABELS = { pico: 'Raspberry Pi Pico', esp32: 'ESP32', esp8266: 'ESP8266 (NodeMCU)', esp01: 'ESP-01' };
+const BOARD_LABELS = { pico: 'Raspberry Pi Pico', esp32: 'ESP32', esp8266: 'ESP8266 (NodeMCU)', esp01: 'ESP-01', microbit: 'BBC micro:bit' };
 function showCodeToast(message) {
     const old = document.getElementById('codeToast');
     if (old) old.remove();
@@ -100,13 +100,17 @@ function showCodeToast(message) {
     setTimeout(() => toast.remove(), 8000);
 }
 window.ensureLibrariesForCode = async function ensureLibrariesForCode(code) {
-    const wanted = librariesFromImports(code);
+    let wanted = librariesFromImports(code);
     if (wanted.length === 0) return;
     let board = MCU_MODULES.find(id => window.UPY_EXTENSIONS_ENABLED[id]);
     if (!board) { if (window.enableModule) await window.enableModule('pico'); board = 'pico'; }
     if (typeof window.selectLibrariesForCode !== 'function') return;
     // Бібліотеки, яких немає для вибраної плати: повідомляємо, а не мовчимо
     const boardsOf = id => (typeof window.libraryBoards === 'function' ? window.libraryBoards(id) : []);
+    // micro:bit: music, radio тощо вшиті в його MicroPython — для них бібліотек немає, мовчки пропускаємо
+    // (neopixel тут — окрема бібліотека mb_neopixel зі своїми блоками)
+    if (board === 'microbit') wanted = wanted.map(id => (id === 'neopixel' ? 'mb_neopixel' : id)).filter(id => boardsOf(id).indexOf('microbit') !== -1);
+    if (wanted.length === 0) return;
     const unsupported = wanted.filter(id => boardsOf(id).length > 0 && boardsOf(id).indexOf(board) === -1);
     await window.selectLibrariesForCode(wanted, board);
     if (unsupported.length) {
@@ -170,6 +174,16 @@ const MODULE_CATALOG = [
         script: 'js/extensions/esp01.js',
         devBadge: true,
         detect: type => typeof type === 'string' && type.indexOf('esp01_') === 0
+    },
+    {
+        id: 'microbit',
+        name: 'BBC micro:bit',
+        nameEn: 'BBC micro:bit',
+        descKey: 'mod_microbit_desc',
+        icon: 'assets/icons/board_microbit.svg', iconWide: true,
+        script: 'js/extensions/microbit.js',
+        devBadge: true,
+        detect: type => typeof type === 'string' && type.indexOf('microbit_') === 0
     },
     // ← сюди додавайте нові модулі
     {
@@ -621,6 +635,12 @@ function initExtensionsUI() {
     window.onLanguageChanged = function (code) {
         if (typeof previousOnLanguageChanged === 'function') previousOnLanguageChanged(code);
         rebuildPopover();
+        // Панель плати micro:bit (кнопки, підказки, статус) — перемалювати іншою мовою
+        const mbArea = document.getElementById('picoArea');
+        if (mbArea && mbArea.querySelector('.pico-panel[data-board="microbit"]') && typeof window.updateActivePanel === 'function') {
+            mbArea.innerHTML = '';
+            window.updateActivePanel();
+        }
     };
 
     // Модальне вікно — на весь екран по центру (не прив'язане до кнопки),

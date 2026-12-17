@@ -39,5 +39,16 @@ window.PicoLibraryCatalog = { LIBRARY_CATALOG: [
         { category: 'tools', icon: 'assets/icons/tools.svg', nameKey: 'cat_tools', libs: [
             { id: 'asyncio', name: 'asyncio', filename: null, builtin: true, boards: ['pico', 'esp32', 'esp8266'], descKey: 'lib_desc_asyncio' },
             { id: 'sdcard', name: 'sdcard', filename: 'sdcard.py', builtin: false, boards: ['pico', 'esp32'], bundled: true, icon: 'assets/icons/sn_sdcard.svg', descKey: 'lib_desc_sdcard' },
+        ] },
+        // BBC micro:bit: драйвери лежать у libraries/ і вкладаються в .hex разом із програмою
+        { category: 'microbit', icon: 'assets/icons/mcu.svg', nameKey: 'cat_mb_libs', libs: [
+            { id: 'mb_neopixel', name: 'neopixel', filename: null, builtin: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_neopixel.svg', descKey: 'lib_desc_mb_neopixel' },
+            { id: 'mb_servo', name: 'mb_servo', filename: 'mb_servo.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/servo.svg', descKey: 'lib_desc_mb_servo' },
+            { id: 'mb_dht11', name: 'mb_dht11', filename: 'mb_dht11.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_dht.svg', descKey: 'lib_desc_mb_dht11' },
+            { id: 'mb_hcsr04', name: 'mb_hcsr04', filename: 'mb_hcsr04.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_hcsr04.svg', descKey: 'lib_desc_mb_hcsr04' },
+            { id: 'mb_lcd1602', name: 'mb_lcd1602', filename: 'mb_lcd1602.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_lcd1602.svg', descKey: 'lib_desc_mb_lcd1602' },
+            { id: 'mb_ssd1306', name: 'mb_ssd1306', filename: 'mb_ssd1306.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_ssd1306.svg', descKey: 'lib_desc_mb_ssd1306' },
+            { id: 'maqueen', name: 'maqueen', filename: 'maqueen.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_maqueen.svg', descKey: 'lib_desc_maqueen' },
+            { id: 'mecanum', name: 'mecanum_v2', filename: 'mecanum_v2.py', builtin: false, bundled: true, boards: ['microbit'], hasBlocks: true, icon: 'assets/icons/sn_mecanum.svg', descKey: 'lib_desc_mecanum' }
         ] }
 ] };

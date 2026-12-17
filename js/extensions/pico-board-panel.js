@@ -1,6 +1,7 @@
 // Позначка плати в журналі консолі: та сама логіка вибору плати, що в pico.js (activeBoard)
 function boardLogName() {
     const en = window.UPY_EXTENSIONS_ENABLED || {};
+    if (en.microbit) return 'micro:bit';
     if (en.esp01) return 'ESP-01';
     if (en.esp8266) return 'ESP8266';
     if (en.esp32) return 'ESP32';
@@ -16,12 +17,14 @@ window.tfb = function tfb(key, vars) { return tf(key, Object.assign({ board: boa
         const { PICO_BOARD, picoSerial, syncLibrariesToDevice } = deps;
         cfg = cfg || PICO_BOARD;
         // Контейнер спільний для панелей Pico і ESP32: вважаємо змонтованою лише панель ЦІЄЇ плати
+        // micro:bit: власна проста панель (одна кнопка «Завантажити код»), без файлів і Web Serial
+        if (cfg.id === 'microbit' && root.MicrobitPanel) return root.MicrobitPanel.render(container, cfg, force);
         const mounted = container.querySelector('.pico-panel');
         if (!force && mounted && mounted.dataset.board === cfg.id) return;
 
         container.innerHTML = `
         <div class="pico-panel" data-board="${cfg.id}">
-            <div class="pico-board"><img class="board-img" src="${cfg.img}" alt="${cfg.name}"></div>
+            <div class="pico-board"><img class="board-img" src="${cfg.img}" alt="${cfg.name}" title="${t('pinout_open')}"></div>
             <div class="pico-toolbar">
                 <button id="picoBoardToggle" class="pico-board-toggle" title="${t('pico_board_toggle_title')}">🖼 ${t('pico_board_toggle')}</button>
                 <button id="picoConnectBtn">🔌 ${t('pico_connect')}</button>
@@ -271,3 +274,4 @@ function showUf2Instructions() {
     outf('\n' + t('pico_uf2_title') + '\n' +
         [1, 2, 3, 4].map(n => n + '. ' + t('pico_uf2_step' + n)).join('\n') + '\n' + t('pico_uf2_link') + '\n');
 }
+

@@ -1,14 +1,15 @@
 // =====================================================================
 // extensions/tkinter.js — модуль "Tkinter (вікна)"
 // =====================================================================
-// ⚠️ ВАЖЛИВА ТЕХНІЧНА ОСОБЛИВІСТЬ: виконання Python тут відбувається через
-// Skulpt, який НЕ підтримує Tkinter (справжні вікна ОС неможливо
-// відтворити всередині вкладки браузера). Тому блоки нижче:
-//   1) генерують СПРАВЖНІЙ, коректний Python-код з tkinter (панель
-//      "2) Python Code") — скопіюйте його кнопкою "⬇ .py" і запустіть на
-//      комп'ютері (Thonny/IDLE/VS Code) — вікно з'явиться по-справжньому;
-//   2) під час "▶ Run" показують ПОПЕРЕДНІЙ ПЕРЕГЛЯД — чесно позначений
-//      як симуляція, а не справжнє виконання.
+// ТЕХНІЧНА ОСОБЛИВІСТЬ: виконання Python відбувається через Skulpt, тож
+// справжні вікна ОС неможливі. Натомість uPyth містить власну симуляцію
+// tkinter (js/tk/*, js/tk/py/tkinter/*): вікно малюється у браузері,
+// події, pack/grid/place, Canvas, Text, Scrollbar, Menu, ttk (Notebook,
+// Treeview, Combobox...), PhotoImage, messagebox/filedialog/colorchooser
+// працюють як у справжньому tkinter. Блоки генерують коректний Python-код,
+// який можна й запустити на комп'ютері (Thonny/IDLE/VS Code) через ".py".
+// Відомі обмеження: файли-зображення (PhotoImage(file=...)), вбудовані у
+// Canvas/Text вікна та зображення, стилі ttk.Style (no-op).
 //
 // АРХІТЕКТУРА КОДОГЕНЕРАЦІЇ (вимоги #1 і #9): кожен Python-оператор — це
 // ОКРЕМИЙ блок. Наприклад, кнопка — це СПОЧАТКУ "створити змінну = клас"
@@ -78,8 +79,20 @@ registerExtension('tkinter', function (ctx) {
     // що на льоту сканує робочу область і пропонує РЕАЛЬНІ імена змінних із
     // відповідних блоків (напр. tk_pack пропонує імена всіх уже створених
     // віджетів). Обрати помилкове ім'я стало неможливо.
+    // Поле-список, що приймає і ЗБЕРЕЖЕНЕ значення, якого ще немає серед варіантів (завантаження з XML, Код → Блоки):
+    // інакше Blockly стирає його, і `lbl.pack()` стає `label1.pack()`.
+    function keepStoredValue(field) {
+        field.doClassValidation_ = function (v) { return typeof v === 'string' && v !== '' ? v : null; };
+        // Підпис на блоці має показувати збережене значення, а не запасне «label1», яке лишилося від порожнього списку
+        const upd = field.doValueUpdate_;
+        field.doValueUpdate_ = function (v) {
+            upd.call(this, v);
+            const cur = this.getValue(); if (cur && (!this.selectedOption || this.selectedOption[1] !== cur)) this.selectedOption = [String(cur), String(cur)];
+        };
+        return field;
+    }
     function makeVarDropdown(sourceTypes, fallbackName) {
-        return new Blockly.FieldDropdown(function () {
+        return keepStoredValue(new Blockly.FieldDropdown(function () {
             const block = this.getSourceBlock ? this.getSourceBlock() : this.sourceBlock_;
             const ws = block && block.workspace;
             const names = [];
@@ -91,9 +104,14 @@ registerExtension('tkinter', function (ctx) {
                     }
                 });
             }
+            // Те саме, що й для функцій нижче: під час завантаження з XML (Код → Блоки, уроки) блок може з'явитися
+            // раніше за блок створення віджета. Поточне значення завжди лишаємо серед варіантів, інакше Blockly
+            // його стирає і `lbl.pack()` перетворюється на `label1.pack()`.
+            const currentValue = this.getValue ? this.getValue() : null;
+            if (currentValue && !names.includes(currentValue)) names.push(currentValue);
             if (!names.length) return [[fallbackName, fallbackName]];
             return names.map(n => [n, n]);
-        });
+        }));
     }
     function makeFuncDropdown(fallbackName) {
         return new Blockly.FieldDropdown(function () {
@@ -187,6 +205,41 @@ registerExtension('tkinter', function (ctx) {
             this.setTooltip('entry1.get()');
         }
     };
+    // ---------- Блоки для калькулятора: eval(...) та lambda: функція(аргумент) ----------
+    // Раніше `eval(entry.get())` і `cmd = lambda: add_symbol(t)` ставали сірими блоками «Python-вираз».
+    Blockly.Blocks['tk_eval'] = {
+        init: function () {
+            this.appendValueInput('EXPR').appendField(t('blk_tk_eval'));
+            this.setOutput(true, null);
+            this.setColour(COLOUR);
+            this.setTooltip(t('tip_tk_eval'));
+        }
+    };
+    Blockly.Blocks['tk_lambda'] = {
+        init: function () {
+            this.appendValueInput('ARG')
+                .appendField(t('blk_tk_lambda')).appendField(keepStoredValue(makeFuncDropdown('my_func')), 'FUNC').appendField('(');
+            this.appendDummyInput().appendField(')');
+            this.setInputsInline(true);
+            this.setOutput(true, null);
+            this.setColour(COLOUR);
+            this.setTooltip(t('tip_tk_lambda'));
+        }
+    };
+    // lambda p=значення: f(p) — класичний прийом «запам'ятати значення» (цикли, кілька кнопок)
+    Blockly.Blocks['tk_lambda_default'] = {
+        init: function () {
+            this.appendValueInput('DEFAULT')
+                .appendField(t('blk_tk_lambda_default')).appendField(new Blockly.FieldTextInput('x'), 'PARAM').appendField('=');
+            this.appendDummyInput()
+                .appendField(t('blk_tk_lambda_call')).appendField(keepStoredValue(makeFuncDropdown('my_func')), 'FUNC').appendField('(').appendField(new Blockly.FieldLabel('x'), 'SHOW').appendField(')');
+            this.setInputsInline(true);
+            this.setOutput(true, null);
+            this.setColour(COLOUR);
+            this.setTooltip(t('tip_tk_lambda_default'));
+            this.setOnChange(() => { const p = this.getFieldValue('PARAM'); if (this.getFieldValue('SHOW') !== p) this.setFieldValue(p, 'SHOW'); });
+        }
+    };
     Blockly.Blocks['tk_pack'] = {
         init: function () {
             this.appendDummyInput()
@@ -235,6 +288,14 @@ registerExtension('tkinter', function (ctx) {
     PY['tk_create_stringvar'] = block => `${ident(block, 'VAR', 'radio_var')} = tk.StringVar(value="${esc(block.getFieldValue('DEFAULT'))}")\n`;
     PY['tk_var_get'] = block => [`${ident(block, 'VAR', 'x')}.get()`, 0];
     PY['tk_entry_get'] = block => [`${ident(block, 'VAR', 'entry1')}.get()`, 0];
+
+    PY['tk_eval'] = block => [`eval(${valueToCode(block, 'EXPR', '""')})`, 0];
+    PY['tk_lambda'] = block => [`lambda: ${ident(block, 'FUNC', 'my_func')}(${valueToCode(block, 'ARG', '')})`, 0];
+
+    PY['tk_lambda_default'] = block => {
+        const prm = block.getFieldValue('PARAM') || 'x';
+        return [`lambda ${prm}=${valueToCode(block, 'DEFAULT', 'None')}: ${ident(block, 'FUNC', 'my_func')}(${prm})`, 0];
+    };
 
     PY['tk_pack'] = block => {
         const pady = block.getFieldValue('PADY');
@@ -379,10 +440,7 @@ registerExtension('tkinter', function (ctx) {
         winFrame.style.minHeight = height + 'px';
     }
 
-    UpyHooks.on('runHandler', {
-        test: code => /import\s+tkinter/.test(code),
-        run: async (code, ws) => renderTkinterPreview(code, ws)
-    });
+    // Запуск tkinter-коду тепер виконує js/tk/tk-skulpt.js (справжнє виконання в Skulpt + вікна Tk у DOM)
 
     // =====================================================================
     // Розпізнавання tkinter-рядків у панелі коду (вимога: "уникнути
@@ -402,6 +460,9 @@ registerExtension('tkinter', function (ctx) {
     // й далі безпечно потраплять у загальний блок (просто без "розумного"
     // розпізнавання, без втрати коду).
     function unescapePyStr(raw) { return (raw || '').replace(/\\"/g, '"').replace(/\\\\/g, '\\'); }
+    // Блок tk_pack вміє лише `pady=N`. Будь-які інші параметри (side, fill, padx, anchor…) блок не збереже,
+    // тож такий рядок лишається звичайним викликом — інакше `pack(fill="x", padx=20)` мовчки стає `pack(pady=5)`.
+    function isSimplePack(argsStr) { return /^\s*pady\s*=\s*\d+\s*$/.test(argsStr || ''); }
     function extractPady(argsStr) {
         const m = (argsStr || '').match(/pady\s*=\s*(\d+)/);
         return m ? m[1] : '5';
@@ -450,7 +511,7 @@ registerExtension('tkinter', function (ctx) {
         // розбиваємо на ДВА окремі, правильно з'єднані блоки.
         let core = text, packArgs = null;
         const chainMatch = text.match(/^(.*\))\.pack\(([^)]*)\)$/);
-        if (chainMatch && /=\s*tk\./.test(chainMatch[1])) { core = chainMatch[1]; packArgs = chainMatch[2]; }
+        if (chainMatch && /=\s*tk\./.test(chainMatch[1]) && isSimplePack(chainMatch[2])) { core = chainMatch[1]; packArgs = chainMatch[2]; }
         const created = matchTkinterCreate(core);
         if (created) {
             if (packArgs === null) return { xml: created.xml, nextIdx: idx + 1 };
@@ -460,7 +521,7 @@ registerExtension('tkinter', function (ctx) {
 
         // Самостійний "X.pack(...)" (найпоширеніший випадок — саме так це
         // генерують блоки вище, окремим рядком/блоком).
-        if ((m = text.match(/^(\w+)\.pack\((.*)\)$/)))
+        if ((m = text.match(/^(\w+)\.pack\((.*)\)$/)) && isSimplePack(m[2]))
             return { xml: leaf('tk_pack', { VAR: m[1], PADY: extractPady(m[2]) }, idx).xml, nextIdx: idx + 1 };
 
         return null;
@@ -473,8 +534,49 @@ registerExtension('tkinter', function (ctx) {
     // print(entry1.get()) чи messagebox.showinfo("Результат", entry1.get())).
     // Реєструємось у НОВОМУ хуку window.UPY_EXPR_RECOGNIZERS (parseExpr()
     // у workspace.js) — дзеркально до LINE-хука вище.
+    // Вміст дужок виклику `<префікс>(...)`, якщо ця пара дужок закриває ВЕСЬ рядок; інакше null
+    function balancedInner(str, prefixRe) {
+        const m = str.match(prefixRe);
+        if (!m) return null;
+        let depth = 0, quote = null;
+        for (let i = m[0].length - 1; i < str.length; i++) {
+            const c = str[i];
+            if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; continue; }
+            if (c === '\x22' || c === '\x27') quote = c;
+            else if (c === '(' || c === '[' || c === '{') depth++;
+            else if (c === ')' || c === ']' || c === '}') { depth--; if (depth === 0) return i === str.length - 1 ? str.slice(m[0].length, -1) : null; }
+        }
+        return null;
+    }
+    function hasTopLevelComma(str) {
+        let depth = 0, quote = null;
+        for (let i = 0; i < str.length; i++) {
+            const c = str[i];
+            if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; continue; }
+            if (c === '\x22' || c === '\x27') quote = c;
+            else if (c === '(' || c === '[' || c === '{') depth++;
+            else if (c === ')' || c === ']' || c === '}') depth--;
+            else if (c === ',' && depth === 0) return true;
+        }
+        return false;
+    }
     UpyHooks.on('exprRecognizer', function (s) {
         let m;
+        // eval(<вираз>) → tk_eval; lambda: f(<вираз>) → tk_lambda (один аргумент або без аргументів)
+        if (typeof parseExpr === 'function') {
+            const inner = balancedInner(s, /^eval\(/);
+            if (inner !== null && inner.trim() !== '') return `<block type="tk_eval"><value name="EXPR">${parseExpr(inner)}</value></block>`;
+            if ((m = s.match(/^lambda\s+([A-Za-z_]\w*)\s*=\s*(.+?)\s*:\s*([A-Za-z_]\w*)\(\s*([A-Za-z_]\w*)\s*\)$/)) && m[1] === m[4] && !/lambda/.test(m[2]) && !/[:]/.test(m[2].replace(/"[^"]*"|'[^']*'/g, '')))
+                return '<block type="tk_lambda_default"><field name="PARAM">' + escapeXml(m[1]) + '</field><field name="FUNC">' + escapeXml(m[3]) + '</field><value name="DEFAULT">' + parseExpr(m[2]) + '</value></block>';
+            if ((m = s.match(/^lambda\s*:\s*([A-Za-z_]\w*)\(/))) {
+                const arg = balancedInner(s.replace(/^lambda\s*:\s*/, ''), /^[A-Za-z_]\w*\(/);
+                if (arg !== null && !hasTopLevelComma(arg))
+                {
+                    const argXml = arg.trim() === '' ? '' : '<value name="ARG">' + parseExpr(arg) + '</value>';
+                    return '<block type="tk_lambda"><field name="FUNC">' + escapeXml(m[1]) + '</field>' + argXml + '</block>';
+                }
+            }
+        }
         if ((m = s.match(/^(\w+)\.get\(\)$/))) {
             // Немає надійного способу відрізнити tk_entry_get від
             // tk_var_get лише за текстом виклику "X.get()" (в обох
@@ -521,6 +623,9 @@ registerExtension('tkinter', function (ctx) {
     <block type="tk_create_intvar"></block>
     <block type="tk_create_stringvar"></block>
     <block type="tk_var_get"></block>
+    <block type="tk_eval"></block>
+    <block type="tk_lambda"></block>
+    <block type="tk_lambda_default"></block>
     <block type="tk_pack"></block>
     <block type="tk_messagebox_showinfo">
         <value name="MESSAGE"><shadow type="text"><field name="TEXT" data-i18n-default="tk_default_done">Done!</field></shadow></value>

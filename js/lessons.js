@@ -73,10 +73,36 @@ function buildLessonGroups() {
     }));
 }
 window.LESSON_GROUPS = buildLessonGroups();
+// «Мої уроки» (пакети користувача, js/lesson-packs.js) — остання група; наповнюється після читання сховища
+if (window.UpyLessonPacks && typeof window.UpyLessonPacks.refreshGroup === 'function') window.UpyLessonPacks.refreshGroup();
 // Назва уроку для показу (каталог — title, старий формат — ключ перекладу)
 window.lessonDisplayName = function lessonDisplayName(lesson) {
     return lesson.title ? lessonText(lesson.title) : t(lesson.nameKey);
 };
+// Вікно «Уроки»: окремі розділи («Мої уроки», «Приклади») звертаються/розгортаються, а категорії — плитки.
+// Обидва стани зберігаються між запусками браузера.
+const CATEGORY_KEY = 'uPyth.lessonCategory';
+const SECTIONS_KEY = 'uPyth.lessonSections';
+function isSection(group) { return group.id === 'examples' || !!group.custom; }
+function readCategory() {
+    try { return localStorage.getItem(CATEGORY_KEY) || ''; } catch { return ''; }
+}
+function saveCategory(id) {
+    try { localStorage.setItem(CATEGORY_KEY, id || ''); } catch { /* сховище недоступне — працюємо без збереження */ }
+}
+function readSections() {
+    try { const v = JSON.parse(localStorage.getItem(SECTIONS_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+function saveSection(id, open) {
+    try { const v = readSections(); v[id] = !!open; localStorage.setItem(SECTIONS_KEY, JSON.stringify(v)); } catch { /* без збереження */ }
+}
+// Перший запуск: розділи розгорнуті, активна категорія — «Основи Python»
+function isSectionOpen(group, state) {
+    return Object.prototype.hasOwnProperty.call(state, group.id) ? !!state[group.id] : true;
+}
+// Сумісність із модулем «Мої уроки»: save('custom', true) розгортає розділ
+window.UpyLessonGroupState = { read: readSections, save: saveSection };
+
 function groupName(g) { return g.title ? lessonText(g.title) : t(g.titleKey); }
 function lessonName(l) { return window.lessonDisplayName(l); }
 function lessonDesc(l) { return l.description ? lessonText(l.description) : t(l.descKey); }
@@ -87,24 +113,35 @@ function lessonPath(l) { return l.path || ('lessons/' + l.xmlKey + '.xml'); }
 // того самого уроку не робив зайвий мережевий запит.
 const lessonXmlCache = {};
 
+// ZIP-урок (байти) → XML з вбудованою теорією
+function lessonXmlFromZipBytes(bytes) {
+    // Урок-пакет: manifest.json + lesson.xml + theory/<мова>.md + assets/*
+    const pkg = window.LessonPackage.read(bytes);
+    const doc = new DOMParser().parseFromString(pkg.lessonXml, 'text/xml');
+    const root = doc.documentElement;
+    Array.from(doc.getElementsByTagName('theory')).forEach(n => n.parentNode.removeChild(n));
+    Object.keys(pkg.theory).forEach(lang => {
+        const th = doc.createElementNS(root.namespaceURI, 'theory');
+        th.setAttribute('lang', lang);
+        th.setAttribute('format', 'md');
+        th.textContent = window.LessonPackage.resolveAssets(pkg.theory[lang].body, pkg.assets);
+        root.appendChild(th);
+    });
+    return new XMLSerializer().serializeToString(doc);
+}
+
 async function fetchLessonXml(path) {
+    // «Мої уроки»: ZIP лежить у пам'яті браузера (js/lesson-packs.js); кеш сесії не потрібен
+    if (/^pack:\/\//.test(path)) {
+        const bytes = window.UpyLessonPacks ? await window.UpyLessonPacks.readBytesByPath(path) : null;
+        if (!bytes) throw new Error('Lesson package is missing in browser storage: ' + path);
+        return lessonXmlFromZipBytes(bytes);
+    }
     if (lessonXmlCache[path]) return lessonXmlCache[path];
     if (/\.zip$/i.test(path)) {
-        // Урок-пакет: manifest.json + lesson.xml + theory/<мова>.md + assets/*
         const response = await fetch(path);
         if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + path);
-        const pkg = window.LessonPackage.read(new Uint8Array(await response.arrayBuffer()));
-        const doc = new DOMParser().parseFromString(pkg.lessonXml, 'text/xml');
-        const root = doc.documentElement;
-        Array.from(doc.getElementsByTagName('theory')).forEach(n => n.parentNode.removeChild(n));
-        Object.keys(pkg.theory).forEach(lang => {
-            const th = doc.createElementNS(root.namespaceURI, 'theory');
-            th.setAttribute('lang', lang);
-            th.setAttribute('format', 'md');
-            th.textContent = window.LessonPackage.resolveAssets(pkg.theory[lang].body, pkg.assets);
-            root.appendChild(th);
-        });
-        const xmlText = new XMLSerializer().serializeToString(doc);
+        const xmlText = lessonXmlFromZipBytes(new Uint8Array(await response.arrayBuffer()));
         lessonXmlCache[path] = xmlText;
         return xmlText;
     }
@@ -126,6 +163,8 @@ window.openLessonById = async function openLessonById(id) {
         if (loaded === false) return false;          // користувач скасував заміну блоків
         // Панель отримує назву рядком (з каталогу), щоб заголовок не був об'єктом
         if (typeof window.showLessonTheory === 'function') window.showLessonTheory(Object.assign({}, lesson, { title: lessonName(lesson), nameKey: undefined }), xmlText);
+        // «Мої проєкти»: базовий стан урока (разом з теорією) — щоб незмінений урок не мав позначки «є зміни»
+        if (window.UpyProjects && typeof window.UpyProjects.rebaseAfterLoad === 'function') await window.UpyProjects.rebaseAfterLoad();
         return true;
     } catch (err) {
         console.error('Failed to load the lesson', lessonPath(lesson), err);
@@ -169,48 +208,8 @@ window.openLessonById = async function openLessonById(id) {
 
         overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display = 'none'; });
 
-        function rebuildBody() {
-            body.innerHTML = '';
-            window.LESSON_GROUPS.forEach(group => {
-                const groupHeader = document.createElement('div');
-                groupHeader.className = 'modal-group-header'; // той самий стиль заголовка секції, що й у "Бібліотеки"
-                groupHeader.innerHTML = group.board
-                    ? `<img src="${group.board}" height="24" style="width:auto;max-width:48px;object-fit:contain" alt=""/><span>${groupName(group)}</span>`
-                    : `<img src="${group.icon}" width="24" height="24" alt=""/><span>${groupName(group)}</span>`;
-                body.appendChild(groupHeader);
-
-                if (!group.lessons.length) {
-                    const soon = document.createElement('div');
-                    soon.className = 'pico-hint';
-                    soon.style.padding = '4px 4px 12px';
-                    soon.textContent = t('lessons_coming_soon');
-                    body.appendChild(soon);
-                    return;
-                }
-
-                const grid = document.createElement('div');
-                grid.className = 'tile-grid tile-grid-collapsed';
-                grid.style.marginBottom = '14px';
-                body.appendChild(grid);
-
-                // Кнопка «⋯»: розгортає групу з одного ряду до всіх уроків (показується лише коли є що розгортати)
-                const more = document.createElement('button');
-                more.type = 'button';
-                more.className = 'group-more-btn';
-                more.textContent = '⋯';
-                more.style.display = 'none';
-                more.title = t('lessons_show_all');
-                more.setAttribute('aria-expanded', 'false');
-                more.addEventListener('click', () => {
-                    const open = grid.classList.toggle('tile-grid-collapsed') === false;
-                    more.setAttribute('aria-expanded', String(open));
-                    more.title = open ? t('lessons_show_less') : t('lessons_show_all');
-                    more.classList.toggle('active', open);
-                });
-                groupHeader.appendChild(more);
-                grid.__more = more;
-
-                group.lessons.forEach(lesson => {
+        // Плитка одного уроку (каталог і «Мої уроки»)
+        function makeTile(group, lesson) {
                     const tile = document.createElement('button');
                     tile.type = 'button';
                     tile.className = 'tile-card';
@@ -263,25 +262,163 @@ window.openLessonById = async function openLessonById(id) {
                         await window.openLessonById(lesson.id);
                     });
 
-                    grid.appendChild(tile);
+            if (lesson.tooltip) tile.title = lesson.tooltip;
+            return tile;
+        }
+
+        function rebuildBody(scrollTop) {
+            body.innerHTML = '';
+            // «Мої уроки»: панель додавання пакета (завжди нагорі); сама група з'являється, коли пакет додано
+            if (window.UpyLessonPacks) window.UpyLessonPacks.renderAddRow(body, { rebuild: top => { rebuildBody(top); if (overlay.__fitRows) overlay.__fitRows(); } });
+            const groups = window.LESSON_GROUPS;
+            const countOf = group => group.custom && window.UpyLessonPacks
+                ? window.UpyLessonPacks.packs().reduce((n, p) => n + p.lessons.length, 0)
+                : group.lessons.length;
+            const headerHtml = group => group.board
+                ? `<img src="${group.board}" height="24" style="width:auto;max-width:48px;object-fit:contain" alt=""/><span>${groupName(group)}</span>`
+                : `<img src="${group.icon}" width="24" height="24" alt=""/><span>${groupName(group)}</span>`;
+            const fillLessons = (container, group) => {
+                if (group.custom && window.UpyLessonPacks) {
+                    window.UpyLessonPacks.renderGroup(container, { makeTile: lesson => makeTile(group, lesson), rebuild: top => { rebuildBody(top); } });
+                } else if (!group.lessons.length) {
+                    const soon = document.createElement('div');
+                    soon.className = 'pico-hint';
+                    soon.style.padding = '4px 4px 12px';
+                    soon.textContent = t('lessons_coming_soon');
+                    container.appendChild(soon);
+                } else {
+                    const grid = document.createElement('div');
+                    grid.className = 'tile-grid';
+                    grid.style.marginBottom = '14px';
+                    container.appendChild(grid);
+                    group.lessons.forEach(lesson => grid.appendChild(makeTile(group, lesson)));
+                }
+            };
+
+            // 1) Окремі розділи: «Мої уроки» (лише коли є пакет) і «Приклади» — звертаються й розгортаються
+            const sectionState = readSections();
+            groups.filter(isSection).forEach(group => {
+                const head = document.createElement('div');
+                head.className = 'modal-group-header group-toggle';
+                head.innerHTML = headerHtml(group);
+                const badge = document.createElement('span');
+                badge.className = 'group-count';
+                badge.textContent = String(countOf(group));
+                badge.title = t('lessons_group_count');
+                head.appendChild(badge);
+                body.appendChild(head);
+                const content = document.createElement('div');
+                content.className = 'group-content';
+                body.appendChild(content);
+                fillLessons(content, group);
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.className = 'group-more-btn';
+                more.textContent = '⋯';
+                head.appendChild(more);
+                const apply = open => {
+                    content.hidden = !open;
+                    more.setAttribute('aria-expanded', String(open));
+                    more.title = open ? t('lessons_show_less') : t('lessons_show_all');
+                    more.classList.toggle('active', open);
+                };
+                apply(isSectionOpen(group, sectionState));
+                head.addEventListener('click', () => {
+                    const open = content.hidden;
+                    apply(open);
+                    saveSection(group.id, open);
                 });
             });
-        }
-        // Кнопку «⋯» показуємо лише там, де уроки не вміщуються в один ряд (міряти можна тільки коли вікно видиме)
-        function fitRows() {
-            body.querySelectorAll('.tile-grid').forEach(grid => {
-                if (!grid.__more) return;
-                const wasCollapsed = grid.classList.contains('tile-grid-collapsed');
-                const tiles = grid.children;
-                let overflow = false;
-                if (tiles.length > 1) {
-                    const firstTop = tiles[0].offsetTop;
-                    for (let i = 1; i < tiles.length; i++) if (tiles[i].offsetTop !== firstTop) { overflow = true; break; }
-                }
-                // у згорнутому стані зайві плитки мають нульову висоту, але offsetTop усе одно відрізняється
-                grid.__more.style.display = overflow || !wasCollapsed ? '' : 'none';
+
+            // 2) Категорії — плитки в один рядок (гортається коліщатком або пальцем); завжди активна рівно одна категорія
+            const cats = groups.filter(g => !isSection(g));
+            const catTitle = document.createElement('div');
+            catTitle.className = 'cat-section-title';
+            catTitle.textContent = t('lessons_categories');
+            body.appendChild(catTitle);
+            if (!cats.length) { if (scrollTop) body.scrollTop = 0; return; }
+            const stored = readCategory();
+            let selected = (cats.find(g => g.id === stored) || cats.find(g => g.id === 'python_basics') || cats[0]).id;
+
+            const scroller = document.createElement('div');
+            scroller.className = 'cat-scroll';
+            const line = document.createElement('div');
+            line.className = 'cat-line';
+            const lessonsBox = document.createElement('div');
+            lessonsBox.className = 'cat-lessons';
+            const tiles = new Map();
+
+            const renderLessons = () => {
+                lessonsBox.textContent = '';
+                const group = cats.find(g => g.id === selected);
+                const head = document.createElement('div');
+                head.className = 'modal-group-header cat-lessons-head';
+                head.innerHTML = headerHtml(group);
+                lessonsBox.appendChild(head);
+                fillLessons(lessonsBox, group);
+            };
+            cats.forEach(group => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'tile-card cat-tile';
+                const icon = document.createElement('img');
+                icon.className = 'tile-icon' + (group.board ? ' tile-icon-board' : '');
+                icon.src = group.board || group.icon;
+                icon.width = group.board ? 84 : 48; icon.height = 48;
+                icon.alt = '';
+                tile.appendChild(icon);
+                const name = document.createElement('div');
+                name.className = 'tile-name';
+                name.textContent = groupName(group);
+                tile.appendChild(name);
+                const desc = document.createElement('div');
+                desc.className = 'tile-desc';
+                desc.textContent = tf('lessons_count', { n: countOf(group) });
+                tile.appendChild(desc);
+                tile.addEventListener('click', () => {
+                    if (group.id === selected) return; // категорію не звертаємо — лише обираємо іншу
+                    selected = group.id;
+                    saveCategory(selected);
+                    tiles.forEach((el, id) => { el.classList.toggle('cat-active', id === selected); el.setAttribute('aria-pressed', String(id === selected)); });
+                    renderLessons(); // рядок плиток не перебудовуємо — положення прокрутки зберігається
+                });
+                tiles.set(group.id, tile);
+                scroller.appendChild(tile);
             });
+            tiles.forEach((el, id) => { el.classList.toggle('cat-active', id === selected); el.setAttribute('aria-pressed', String(id === selected)); });
+
+            // Рядок не переноситься: коліщатко миші гортає його вбік, на сенсорному екрані — пальцем
+            scroller.addEventListener('wheel', e => {
+                const max = scroller.scrollWidth - scroller.clientWidth;
+                if (max <= 0 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+                if ((e.deltaY < 0 && scroller.scrollLeft <= 0) || (e.deltaY > 0 && scroller.scrollLeft >= max - 1)) return;
+                e.preventDefault();
+                scroller.scrollLeft += e.deltaY;
+            }, { passive: false });
+            const updateEdges = () => {
+                const max = scroller.scrollWidth - scroller.clientWidth;
+                scroller.classList.toggle('fade-left', max > 1 && scroller.scrollLeft > 1);
+                scroller.classList.toggle('fade-right', max > 1 && scroller.scrollLeft < max - 1);
+            };
+            scroller.addEventListener('scroll', updateEdges, { passive: true });
+            // Після показу вікна та зміни розміру: активна плитка має бути видимою, краї показують, що є куди гортати
+            overlay.__catFit = () => {
+                const tile = tiles.get(selected);
+                if (tile && scroller.clientWidth) {
+                    const left = tile.offsetLeft, right = left + tile.offsetWidth;
+                    if (left < scroller.scrollLeft) scroller.scrollLeft = left - 8;
+                    else if (right > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = right - scroller.clientWidth + 8;
+                }
+                updateEdges();
+            };
+            body.appendChild(scroller);
+            body.appendChild(line);
+            body.appendChild(lessonsBox);
+            renderLessons();
+            if (scrollTop) body.scrollTop = 0;
         }
+        // Після показу вікна й зміни розміру підлаштовуємо рядок плиток-категорій
+        function fitRows() { if (overlay.__catFit) overlay.__catFit(); }
         overlay.__fitRows = fitRows;
         rebuildBody();
         overlay.__rebuildBody = rebuildBody;
@@ -293,6 +430,8 @@ window.openLessonById = async function openLessonById(id) {
         const btn = document.getElementById('lessonsBtn');
         if (!btn) return;
         let modal = buildModal();
+        // Сховище пакетів прочиталося або змінилося — оновлюємо вікно, якщо воно відкрите
+        if (window.UpyLessonPacks) window.UpyLessonPacks.onChange = () => { if (modal.style.display !== 'none' && modal.__rebuildBody) modal.__rebuildBody(); };
 
         const previousOnLanguageChanged = window.onLanguageChanged;
         window.onLanguageChanged = function (code) {

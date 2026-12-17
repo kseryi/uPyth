@@ -180,6 +180,8 @@
             });
             // Назва файлу — за назвою уроку
             downloadBytes(bytes, lessonFileBase() + '.zip');
+            // «Мої проєкти»: актуальний стан збережено у файл
+            if (window.UpyProjects && typeof window.UpyProjects.markExported === 'function') window.UpyProjects.markExported();
         } catch (e) {
             console.warn('Lesson ZIP save failed:', e);
             notify('lp_zip_error', 'error');

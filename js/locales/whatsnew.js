@@ -1,6 +1,20 @@
 // Список «Що нового» за версіями і мовами (uk / en).
 window.UPYTH_WHATS_NEW = [
     {
+        version: '0.2.1',
+        date: '2026-12-12',
+        uk: [
+            'Нова плата BBC micro:bit (MicroPython): плитка, ~50 блоків команд, розпіновка краю плати.',
+            'micro:bit: «Підключити micro:bit» (WebUSB) і «Завантажити код» — образ (MicroPython + програма + бібліотеки) прошивається прямо в плату. Бібліотеки: Servo, Ultrasonic, LCD, OLED, роботи Maqueen і Mecanum.',
+            '15 уроків micro:bit (чернетки, доступні з ?drafts=1): екран, кнопки, датчики, радіо, музика, ШІМ, Servo, Ultrasonic, LCD, роботи.'
+        ],
+        en: [
+            'New board BBC micro:bit (MicroPython): a tile, ~50 command blocks, an edge connector pinout.',
+            'micro:bit: "Connect micro:bit" (WebUSB) and "Upload code" flash an image (MicroPython + program + libraries) straight into the board. Libraries: Servo, Ultrasonic, LCD, OLED, Maqueen and Mecanum robots.',
+            '15 micro:bit lessons (drafts, visible with ?drafts=1): display, buttons, sensors, radio, music, PWM, Servo, Ultrasonic, LCD, robots.'
+        ]
+    },
+    {
         version: '0.2.0',
         date: '2026-12-01',
         uk: [

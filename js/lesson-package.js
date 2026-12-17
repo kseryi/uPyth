@@ -5,7 +5,7 @@
     const VERSION = 1;
     const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
     const LANG_RE = /^[a-z]{2}$/;
-    const BOARDS = ['pico', 'esp32', 'esp8266', 'esp01'];
+    const BOARDS = ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'];
     const ASSET_RE = /^assets\/[A-Za-z0-9_.-]+\.(png|svg|jpe?g|gif)$/i;
 
     function fail(msg) { throw new Error('lesson package: ' + msg); }

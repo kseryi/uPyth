@@ -9,6 +9,8 @@
     // не залежить від вибору бібліотеки і від порядку інших розпізнавачів.
     function neopixelLineRecognizer(text, idx) {
         let m;
+        // micro:bit: свої блоки NeoPixel (show/clear, піни pinN) — того ж вигляду, але без machine.Pin і .write()
+        if (window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU() === 'microbit') return null;
         // NeoPixel: точні форми трьох блоків з овальними комірками (будь-які вирази в комірках)
         if ((m = text.match(/^(\w+)\s*=\s*neopixel\.NeoPixel\((.*)\)$/)) && NP_NAMES.indexOf(m[1]) !== -1) {
             const a = splitTopLevelComma(m[2]).map(x => x.trim());

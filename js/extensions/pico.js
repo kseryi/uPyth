@@ -66,9 +66,10 @@ registerExtension('pico', function (ctx) {
 
     // Вибір бібліотек окремо для кожної плати: uPy.<плата>.selectedLibs.
     // Для Pico ключ збігається зі старим (uPy.pico.selectedLibs), тож збережений вибір не губиться.
-    const BOARD_NAMES = { pico: 'Raspberry Pi Pico', esp32: 'ESP32', esp8266: 'ESP8266 (NodeMCU)', esp01: 'ESP-01' };
+    const BOARD_NAMES = { pico: 'Raspberry Pi Pico', esp32: 'ESP32', esp8266: 'ESP8266 (NodeMCU)', esp01: 'ESP-01', microbit: 'BBC micro:bit' };
     function activeBoard() {
     const en = window.UPY_EXTENSIONS_ENABLED || {};
+    if (en.microbit) return 'microbit';
     if (en.esp01) return 'esp01';
     if (en.esp8266) return 'esp8266';
     if (en.esp32) return 'esp32';
@@ -90,6 +91,8 @@ registerExtension('pico', function (ctx) {
     // restoreCategoryToToolbox, removeCategoryFromToolbox), що й основні
     // модулі (Turtle/Tkinter/Pico) — жодної окремої підсистеми.
     const LIB_MODULES = {};
+    window.UPY_LIB_MODULES = LIB_MODULES;   // сюди ж реєструються бібліотеки micro:bit (js/extensions/microbit.js)
+    if (typeof window.MicrobitLibModules === 'function') window.MicrobitLibModules(LIB_MODULES);
 
         function libDeps() { return { PY, valueToCode, escapeXml, ident, LIB_MODULES }; }
         function defineLibraryBlocks() { return window.PicoLibBlocks.defineLibraryBlocks(libDeps()); }
@@ -131,7 +134,7 @@ registerExtension('pico', function (ctx) {
     };
 
     window.syncLibraryCategories = function syncLibraryCategories() {
-        const mcuOn = !!(window.UPY_EXTENSIONS_ENABLED.pico || window.UPY_EXTENSIONS_ENABLED.esp32 || window.UPY_EXTENSIONS_ENABLED.esp8266 || window.UPY_EXTENSIONS_ENABLED.esp01);
+        const mcuOn = !!(window.UPY_EXTENSIONS_ENABLED.pico || window.UPY_EXTENSIONS_ENABLED.esp32 || window.UPY_EXTENSIONS_ENABLED.esp8266 || window.UPY_EXTENSIONS_ENABLED.esp01 || window.UPY_EXTENSIONS_ENABLED.microbit);
         const board = activeBoard();
         const selected = new Set(getSelectedLibraryIds());
         window.refreshWifiState();
@@ -308,6 +311,7 @@ registerExtension('pico', function (ctx) {
         window.__picoLibSectionRegistered = true;
         UpyHooks.on('modalSection', {
             // Секція бібліотек — для будь-якої вибраної MCU-плати (Pico, ESP32, ESP8266, ESP-01)
+            // micro:bit не користується бібліотеками Pico/ESP (music, radio, neopixel вшито в його MicroPython)
             test: () => !!(window.UPY_CURRENT_MCU && window.UPY_CURRENT_MCU()),
             render: renderLibrarySection
         });
@@ -346,16 +350,31 @@ registerExtension('pico', function (ctx) {
         return out;
     }
 
+    // Бібліотеки, потрібні коду: лише ті, що програма справді імпортує (і їхні залежності) та які підтримує поточна плата
+    function libraryIdsForCode(code) {
+        const imported = (typeof window.librariesFromImports === 'function' ? window.librariesFromImports(code) : [])
+            .filter(id => LIBRARY_BY_ID[id] && libBoards(LIBRARY_BY_ID[id]).includes(activeBoard()));
+        return withDependencies(moduleLibsUsedInCode(code).concat(imported));
+    }
+    // Файли бібліотек для коду, без підключення до плати: micro:bit вкладає їх у .hex
+    window.UPY_LIBRARY_FILES = async function (code) {
+        await ensurePicoLibrariesBundleLoaded();
+        const out = [];
+        libraryIdsForCode(String(code || '')).forEach(id => {
+            const lib = LIBRARY_BY_ID[id];
+            const source = lib && !lib.builtin ? getCachedLibrarySource(id) : null;
+            if (source) out.push({ filename: lib.filename, content: source });
+        });
+        return out;
+    };
+
     async function syncLibrariesToDevice() {
         await ensurePicoLibrariesBundleLoaded();
         const codeEl = document.getElementById('code');
         const code = codeEl ? codeEl.value || '' : '';
         // Орієнтир — ЛИШЕ import у коді: копіюємо бібліотеки, які програма справді імпортує (і їхні залежності),
         // навіть якщо плитку не вибрано; вибрані раніше плитки, яких код не імпортує, на плату не потрапляють.
-        // Лише ті, що підтримує поточна плата.
-        const imported = (typeof window.librariesFromImports === 'function' ? window.librariesFromImports(code) : [])
-            .filter(id => LIBRARY_BY_ID[id] && libBoards(LIBRARY_BY_ID[id]).includes(activeBoard()));
-        const ids = withDependencies(moduleLibsUsedInCode(code).concat(imported));
+        const ids = libraryIdsForCode(code);
         for (const id of ids) {
             const lib = LIBRARY_BY_ID[id];
             if (!lib || lib.builtin) continue;
