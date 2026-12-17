@@ -1,0 +1,61 @@
+/* css/pinouts.css — вікно «Розпіновка плати» (js/pinouts.js) і підказка на зображенні плати */
+.pico-board .board-img { cursor: zoom-in; transition: filter .15s ease, box-shadow .15s ease; border-radius: 8px; }
+.pico-board .board-img:hover { filter: brightness(1.08); box-shadow: 0 0 0 2px var(--accent); }
+
+.pinout-box { height: min(92vh, 980px); max-height: 92vh; gap: 10px; }
+.pinout-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pinout-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; }
+.pinout-groups { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.pinout-group { display: flex; flex-direction: column; gap: 3px; }
+.pinout-group[hidden], .pinout-groups[hidden], .pinout-seg-btn[hidden] { display: none; }
+.pinout-all-btn {
+    background: transparent; color: #cbd5e1; border: 1px dashed #475569; border-radius: 8px;
+    box-sizing: border-box; height: var(--ctl-h); padding: 0 12px; font-size: 14px; cursor: pointer; align-self: flex-end;
+}
+.pinout-all-btn:hover { background: #1e293b; }
+.pinout-all-btn.is-active { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.pinout-all-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pinout-group-label { font-size: 11px; color: #94a3b8; letter-spacing: .03em; }
+.pinout-seg { box-sizing: border-box; height: var(--ctl-h); display: inline-flex; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+.pinout-seg-btn {
+    background: transparent; color: #cbd5e1; border: 0; border-right: 1px solid #334155;
+    padding: 0 12px; height: 100%; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.pinout-seg-btn:last-child { border-right: 0; }
+.pinout-seg-btn:hover { background: #1e293b; }
+.pinout-seg-btn:focus-visible, .pinout-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pinout-seg-btn.is-active { background: var(--accent); color: #0b1220; font-weight: 700; }
+.pinout-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-left: auto; }
+.pinout-action {
+    background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px;
+    box-sizing: border-box; height: var(--ctl-h); padding: 0 14px; font-size: 14px; cursor: pointer;
+}
+.pinout-action:hover { background: rgba(96, 165, 250, .15); }
+.pinout-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid #64748b; display: inline-block; }
+.pinout-swatch--standard { background: #0b1220; }
+.pinout-swatch--light { background: #ffffff; }
+.pinout-seg-btn.is-active .pinout-swatch { border-color: #0b1220; }
+
+.pinout-stage {
+    flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start;
+    border: 1px solid #1f2937; border-radius: 10px; padding: 12px; position: relative;
+}
+.pinout-stage[data-bg="standard"] { background: transparent; }
+.pinout-stage[data-bg="light"] { background: #ffffff; border-color: #cbd5e1; }
+.pinout-img { display: block; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.pinout-stage.is-loading .pinout-img { opacity: .25; }
+.pinout-stage.is-zoomed { cursor: grab; }
+.pinout-stage.is-zoomed.is-drag { cursor: grabbing; user-select: none; }
+.pinout-zoom { align-items: stretch; }
+.pinout-zoom-btn { min-width: 34px; justify-content: center; font-size: 18px; line-height: 1; padding: 0 10px; }
+.pinout-zoom-btn:disabled { opacity: .35; cursor: default; }
+.pinout-zoom-btn:disabled:hover { background: transparent; }
+.pinout-zoom-val { min-width: 56px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #cbd5e1; border-right: 1px solid #334155; }
+.pinout-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fca5a5; pointer-events: none; }
+.pinout-hint { font-size: 12px; color: #94a3b8; }
+
+@media (max-width: 720px) {
+    .pinout-box { height: 96vh; max-height: 96vh; padding: 12px; }
+    .pinout-actions { margin-left: 0; }
+    .pinout-seg-btn { padding: 0 9px; font-size: 13px; }
+}

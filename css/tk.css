@@ -1,0 +1,84 @@
+/* Імітація вікон Tk (js/tk/tk-engine.js) */
+.tk-host { position: relative; width: 100%; height: 100%; min-height: 300px; overflow: auto; background: #dbe3ee; }
+.tkw { user-select: none; -webkit-user-select: none; line-height: 1.25; }
+.tkw .tk-input { user-select: text; -webkit-user-select: text; }
+.tk-win { background: #fff; border: 1px solid #5b6b86; box-shadow: 0 6px 22px rgba(15, 23, 42, .28); font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+.tk-titlebar { height: 30px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid #e5e7eb; cursor: move; padding-left: 8px; box-sizing: border-box; }
+.tk-title { font: 12px "Segoe UI", system-ui, Arial, sans-serif; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-close { all: unset; width: 44px; height: 30px; text-align: center; line-height: 30px; font-size: 14px; color: #111; cursor: default; }
+.tk-close:hover { background: #e81123; color: #fff; }
+.tk-body { overflow: hidden; }
+.tk-grip { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, #8a94a6 55%, #8a94a6 62%, transparent 62%, transparent 74%, #8a94a6 74%, #8a94a6 81%, transparent 81%); }
+.tk-dead { filter: grayscale(.6); opacity: .8; }
+.tk-dead .tk-body { pointer-events: none; }
+.tk-note { position: absolute; left: 0; right: 0; bottom: 0; background: #fff4d6; border-top: 1px solid #e0b84a; color: #6b4e00; font: 12px "Segoe UI", system-ui, Arial, sans-serif; padding: 6px 10px; z-index: 5; }
+
+.tk-in { overflow: hidden; }
+.tk-input { all: unset; box-sizing: border-box; width: 100%; min-width: 0; background: transparent; color: inherit; font: inherit; cursor: text; }
+.tk-textarea { height: 100%; resize: none; white-space: pre-wrap; overflow: auto; }
+.tkw-entry .tk-in, .tkw-spinbox .tk-in, .tkw-combobox .tk-in { display: flex; align-items: center; }
+.tkw-text .tk-in { padding: 1px; }
+.tk-arrow { flex: none; width: 16px; text-align: center; font-size: 11px; color: #333; cursor: default; background: #e5e5e5; align-self: stretch; display: flex; align-items: center; justify-content: center; border-left: 1px solid #adadad; }
+.tk-spin { flex: none; width: 16px; display: flex; flex-direction: column; align-self: stretch; }
+.tk-spin span { flex: 1; text-align: center; font-size: 9px; line-height: 1; background: #e5e5e5; color: #333; display: flex; align-items: center; justify-content: center; border: 1px solid #adadad; cursor: default; }
+.tk-ind { flex: none; width: 13px; height: 13px; box-sizing: border-box; border: 1px solid #333; background: #fff; text-align: center; font-size: 11px; line-height: 11px; color: #000; display: inline-block; }
+.tk-ind-radio { border-radius: 50%; font-size: 9px; }
+.tk-ind.dis { border-color: #888; color: #888; }
+.tkw-checkbutton .tk-in, .tkw-radiobutton .tk-in { cursor: default; }
+.tk-txt { display: inline-block; }
+
+.tk-scale-label, .tk-scale-val { font: inherit; }
+.tk-trough { box-sizing: border-box; border: 2px solid; border-color: #a0a0a0 #fff #fff #a0a0a0; }
+.tk-scale-body { align-self: stretch; }
+.tk-slider { box-sizing: border-box; background: #f0f0f0; border: 2px solid; border-color: #fff #696969 #696969 #fff; box-shadow: inset -1px -1px 0 #a0a0a0; }
+
+.tk-list { overflow: auto; font: inherit; }
+.tk-row { padding: 0 2px; cursor: default; }
+.tk-drop { color: #000; position: absolute; z-index: 20; background: #fff; border: 1px solid #7a7a7a; overflow: auto; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.tk-drop-row { padding: 1px 4px; cursor: default; white-space: pre; }
+.tk-drop-row:hover { background: #0078d7; color: #fff; }
+.tkw-labelframe .tk-cap { z-index: 1; white-space: pre; }
+.tkw-button:hover > .tk-in { filter: brightness(.97); }
+
+/* ttk: сучасніший вигляд */
+.tk-ttk.tkw-button > .tk-in { border: 1px solid #adadad !important; border-radius: 3px; background: linear-gradient(#f2f2f2, #dcdcdc) !important; box-shadow: none !important; justify-content: center; }
+.tk-ttk.tkw-button:hover > .tk-in { background: linear-gradient(#eaf6fd, #bee6fd) !important; border-color: #3c7fb1 !important; }
+.tk-ttk.tkw-entry > .tk-in, .tk-ttk.tkw-combobox > .tk-in, .tk-ttk.tkw-spinbox > .tk-in { border: 1px solid #7a7a7a !important; box-shadow: none !important; background: #fff; }
+.tk-ttk .tk-ind { border-color: #8e8f8f; }
+
+/* messagebox і діалоги */
+.tk-dialog-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, .18); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.tk-dialog { min-width: 240px; max-width: 80%; background: #f0f0f0; border: 1px solid #5b6b86; box-shadow: 0 8px 26px rgba(0, 0, 0, .35); font: 12px "Segoe UI", system-ui, Arial, sans-serif; color: #111; }
+.tk-dialog-title { background: #fff; padding: 7px 10px; border-bottom: 1px solid #e5e7eb; font-size: 12px; }
+.tk-dialog-body { display: flex; gap: 14px; align-items: center; padding: 18px 18px 14px; background: #fff; font-size: 13px; }
+.tk-dialog-icon { flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font: bold 18px Arial, sans-serif; }
+.tk-icon-info { background: #1e6fd9; } .tk-icon-question { background: #1e6fd9; } .tk-icon-warning { background: #e0a100; } .tk-icon-error { background: #d92d2d; }
+.tk-dialog-msg { white-space: pre-wrap; }
+.tk-dialog-input { display: block; margin-top: 8px; width: 100%; box-sizing: border-box; font: 13px "Segoe UI", system-ui, Arial, sans-serif; border: 1px solid #7a7a7a; padding: 3px 5px; }
+.tk-dialog-btns { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; background: #f0f0f0; }
+.tk-dialog-btn { min-width: 74px; height: 26px; font: 12px "Segoe UI", system-ui, Arial, sans-serif; border: 1px solid #adadad; background: #e1e1e1; color: #111; cursor: pointer; }
+.tk-dialog-btn:hover { background: #e5f1fb; border-color: #0078d7; }
+
+/* ---- Canvas */
+.tkw-canvas > .tk-in { position: relative; overflow: hidden; }
+.tkw-canvas { outline: none; }
+.tk-canvas-svg { cursor: inherit; }
+.tk-canvas-svg .tk-item { cursor: inherit; }
+
+/* ---- Scrollbar */
+.tkw-scrollbar > .tk-in { overflow: hidden; }
+
+/* ---- Menu */
+.tk-menubar { display: flex; align-items: stretch; height: 24px; box-sizing: border-box; border-bottom: 1px solid #e5e7eb; font: 9pt "Segoe UI", system-ui, Arial, sans-serif; user-select: none; }
+.tk-menubar-item { padding: 0 9px; display: flex; align-items: center; cursor: default; }
+.tk-menubar-item:hover, .tk-menubar-active { background: #e5f3ff; }
+.tk-menubar-active { background: #cce8ff; }
+.tk-menu { position: absolute; z-index: 100000; min-width: 120px; padding: 2px 0; box-sizing: border-box; border: 1px solid #ccc; box-shadow: 2px 3px 8px rgba(0, 0, 0, .25); font: 9pt "Segoe UI", system-ui, Arial, sans-serif; user-select: none; }
+.tk-menu-row { display: flex; align-items: center; height: 22px; padding: 0 6px 0 2px; cursor: default; white-space: nowrap; }
+.tk-menu-row.tk-menu-active { background: #91c9f7; }
+.tk-menu-ind { width: 22px; text-align: center; flex: none; }
+.tk-menu-label { flex: 1 1 auto; padding-right: 24px; }
+.tk-menu-acc { flex: none; padding-left: 12px; opacity: .85; }
+.tk-menu-arrow { width: 14px; text-align: right; flex: none; }
+.tk-menu-sep { height: 1px; margin: 3px 2px 3px 26px; background: #d7d7d7; }
+.tk-sash { background: #d9d9d9; }
