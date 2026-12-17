@@ -11,8 +11,10 @@ test('патч 1: network і urequests є у переліку імпорту', (
 
 test('патч 2: проєкт і урок вмикають бібліотеки за import (ensureLibrariesForCode + syncLibraryCategories)', () => {
     const p = read('src/core/project-io.js');
-    assert.ok(p.includes('await window.ensureLibrariesForCode(importLinesFromXml(reader.result))'), 'проєкт не вмикає бібліотеки');
-    const lesson = p.slice(p.indexOf('window.loadLessonXml = async function loadLessonXml'), p.indexOf('suppressAutoRefresh = true;', p.indexOf('window.loadLessonXml = async function loadLessonXml')));
+    const project = p.slice(p.indexOf('async function loadProjectXmlText('), p.indexOf('function handleProjectFileUpload('));
+    assert.ok(project.includes('await window.ensureLibrariesForCode(importLinesFromXml(xmlText))'), 'проєкт не вмикає бібліотеки');
+    assert.ok(project.includes('syncLibraryCategories'), 'проєкт не оновлює категорії бібліотек');
+    const lesson = p.slice(p.indexOf('async function loadLessonXmlCore'), p.indexOf('suppressAutoRefresh = true;', p.indexOf('async function loadLessonXmlCore')));
     assert.ok(lesson.includes('ensureLibrariesForCode(importLinesFromXml(xmlText))'), 'урок не вмикає бібліотеки');
     assert.ok(lesson.includes('syncLibraryCategories'), 'урок не оновлює категорії бібліотек');
 });

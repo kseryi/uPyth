@@ -7,9 +7,7 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const sandbox = { window: {} };
-vm.runInNewContext(read('lessons/catalog.js'), sandbox);
-const CAT = sandbox.window.LESSON_CATALOG;
+const CAT = require('./helpers/load-catalog.js').loadCatalog();
 
 test('каталог: є категорії і уроки; ідентифікатори унікальні', () => {
     assert.ok(Array.isArray(CAT.categories) && CAT.categories.length >= 1);
@@ -106,4 +104,19 @@ test('lessons.js передає icon/iconWide уроку на плитку і п
     assert.match(ls, /icon: l\.icon, iconWide: !!l\.iconWide/);
     assert.match(ls, /icon\.src = lesson\.icon \|\| group\.icon/);
     assert.match(ls, /board_\[\^\/\]\*\\\.svg/);
+});
+
+test('каталог розділено за модулями: lessons/<категорія>/catalog.js містить лише уроки своєї категорії і підключений до index.htm перед lessons/catalog.js', () => {
+    const { MODULES } = require('./helpers/load-catalog.js');
+    assert.equal(JSON.stringify(MODULES), JSON.stringify(CAT.categories.map(c => c.id)), 'порядок модулів = порядок категорій');
+    const idx = read('index.htm');
+    for (const m of MODULES) {
+        const part = { window: {} };
+        vm.runInNewContext(read('lessons/' + m + '/catalog.js'), part);
+        const items = part.window.LESSON_PARTS[m];
+        assert.ok(Array.isArray(items), m + ': немає масиву уроків');
+        for (const l of items) assert.equal(l.category, m, l.id + ': категорія не збігається з модулем');
+        const tag = 'lessons/' + m + '/catalog.js';
+        assert.ok(idx.includes(tag) && idx.indexOf(tag) < idx.indexOf('lessons/catalog.js'), m + ': не підключено до index.htm перед каталогом');
+    }
 });

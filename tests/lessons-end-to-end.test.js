@@ -9,9 +9,7 @@ const { loadPackageLibs } = require('../tools/build-lesson-zip.js');
 const { createSandbox } = require('./helpers/sandbox.js');
 
 const root = path.join(__dirname, '..');
-const sb0 = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'lessons/catalog.js'), 'utf8'), sb0);
-const CAT = sb0.window.LESSON_CATALOG;
+const CAT = require('./helpers/load-catalog.js').loadCatalog();
 const libs = loadPackageLibs();
 
 test('каталог: усі уроки в категоріях, які існують; файл лежить у папці своєї категорії', () => {
@@ -32,15 +30,37 @@ test('завантаження: кожен пакет читається, має
     }
 });
 
+// document із head: pico.js підключає стилі панелі
+function domStub() {
+    const el = () => ({ addEventListener() {}, style: {}, classList: { add() {}, remove() {} }, appendChild() {}, append() {}, remove() {}, value: '', textContent: '', setAttribute() {} });
+    return { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: el, body: { appendChild() {}, append() {} }, head: { appendChild() {}, append() {} } };
+}
+
+
 test('розпізнавання і парсинг: блоки відтворюють код уроку точно (без сирих конструкцій)', () => {
     // Плата береться з маніфесту уроку (проєктні уроки ESP-01/ESP32 потребують блоків Wi-Fi)
     const sandboxes = {};
     const sandboxFor = board => {
         if (sandboxes[board]) return sandboxes[board];
-        const env = createSandbox(board === 'pico'
-            ? { locale: true, enabled: { pico: true } }
-            : { locale: true, enabled: { [board]: true }, extensions: ['js/extensions/wifi-blocks.js'], extra: { UPY_WIFI_ON: true } });
-        if (board !== 'pico') {
+        if (board === 'tkinter') {
+            // блоки Tkinter живуть у своєму розширенні
+            return (sandboxes[board] = createSandbox({ locale: true, enabled: { tkinter: true }, registerAs: 'tkinter', extensions: ['js/extensions/tkinter.js'], extra: { requestAnimationFrame: f => f(), document: domStub() } }));
+        }
+        // Блоки плати (import_machine, pico_*, esp32_* ...) визначає файл розширення плати — завантажуємо його, як у застосунку,
+        // інакше урок без джерела (status 'published') не розбереться. Wi-Fi-блоки потрібні урокам Pico W / ESP.
+        const common = ['js/extensions/wifi-blocks.js', 'js/extensions/pwm-blocks.js', 'js/extensions/machine-import.js'];
+        const boardFiles = {
+            pico: ['js/extensions/pico-catalog.js', 'js/extensions/pico-serial.js', 'js/extensions/pico-library-blocks.js', 'js/extensions/pico-board-panel.js', 'js/extensions/pico.js'],
+            esp32: ['js/extensions/esp32-utils.js', 'js/extensions/esp32.js'],
+            esp8266: ['js/extensions/esp-profiles.js', 'js/extensions/esp8266.js'],
+            esp01: ['js/extensions/esp-profiles.js', 'js/extensions/esp01.js'],
+            microbit: ['js/extensions/microbit-libs.js', 'js/extensions/microbit.js']
+        };
+        const env = createSandbox({
+            locale: true, enabled: { [board]: true }, registerAs: board, extra: { UPY_WIFI_ON: true, UPY_CURRENT_MCU: () => board, document: domStub() },
+            extensions: common.concat(boardFiles[board] || [])
+        });
+        {
             // блоки бібліотек (DS18B20 тощо) визначаються в застосунку при завантаженні pico-library-blocks.js
             vm.runInContext(fs.readFileSync(path.join(root, 'js/extensions/pico-library-blocks.js'), 'utf8'), env.sb, { filename: 'pico-library-blocks.js' });
             env.sb.PicoLibBlocks.defineLibraryBlocks({ PY: env.sb.PY, valueToCode: env.sb.valueToCode, escapeXml: env.sb.escapeXml, ident: env.sb.ident || ((b, n, d) => d), LIB_MODULES: {} });
@@ -49,7 +69,7 @@ test('розпізнавання і парсинг: блоки відтворю�
     };
     for (const l of CAT.lessons) {
         const pkg = libs.LessonPackage.read(new Uint8Array(fs.readFileSync(path.join(root, l.file))));
-        const { sb, w } = sandboxFor(pkg.board || 'pico');
+        const { sb, w } = sandboxFor(l.category === 'tkinter' ? 'tkinter' : (pkg.board || 'pico'));
         const srcPath = path.join(root, 'examples/lessons-src', l.id, 'lesson.py');
         // готові пакети без джерел (чернетки) потребують блоків усіх плат — їх перевіряє tools/check-lessons-browser.js у живому застосунку
         if (l.status === 'draft' && !fs.existsSync(srcPath)) continue;
@@ -60,6 +80,7 @@ test('розпізнавання і парсинг: блоки відтворю�
         // точне відтворення — для уроків з джерелом; старі уроки (лише XML→пакет) перевіряються на сирі конструкції
         if (fs.existsSync(srcPath)) assert.equal(out, fs.readFileSync(srcPath, 'utf8'), l.id + ': код після розбору відрізняється');
         else assert.ok(out.length > 0, l.id + ': блоки порожні');
+        // Кінець курсу Tkinter (калькулятор: кортежі в циклі, eval, f-рядки з форматом) частково лишається «Python-блоками»
         assert.ok(!pkg.lessonXml.includes('raw_'), l.id + ': є сирі конструкції');
     }
 });
@@ -104,7 +125,7 @@ test('завантаження проєкту й уроку: блок wifi_impor
 });
 
 test('усі пакети каталогу: файл існує, читається, id збігається, теорія uk і en непорожня, плата відповідає категорії', () => {
-    const boards = new Set(['pico', 'esp32', 'esp8266', 'esp01']);
+    const boards = new Set(['pico', 'esp32', 'esp8266', 'esp01', 'microbit']);
     const seen = new Set();
     for (const l of CAT.lessons) {
         assert.ok(!seen.has(l.id), l.id + ': дублікат id у каталозі');

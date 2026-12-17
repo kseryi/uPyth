@@ -13,7 +13,7 @@ test('каталог: окремі плитки esp8266 і esp01 з власни
     const cat = read('js/extensions.js');
     assert.match(cat, /id: 'esp8266'[\s\S]*?script: 'js\/extensions\/esp8266\.js'/);
     assert.match(cat, /id: 'esp01'[\s\S]*?script: 'js\/extensions\/esp01\.js'/);
-    assert.ok(cat.includes("const MCU_MODULES = ['pico', 'esp32', 'esp8266', 'esp01'];"), 'MCU_MODULES не оновлено');
+    assert.ok(cat.includes("const MCU_MODULES = ['pico', 'esp32', 'esp8266', 'esp01', 'microbit'];"), 'MCU_MODULES не оновлено');
 });
 
 test('плитки незалежні: ESP8266 і ESP-01 не мають залежностей від ESP32 чи ESP8266', () => {

@@ -8,13 +8,14 @@ const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 test('newProject викликає повне очищення стану проєкту', () => {
     const p = read('src/core/project-io.js');
     assert.ok(p.includes('function resetAllProjectState()'));
-    assert.ok(/function newProject\(\) \{[\s\S]*?resetAllProjectState\(\);/.test(p), 'newProject не очищає стан');
+    assert.ok(/function clearProjectWorkspace\(\) \{[\s\S]*?resetAllProjectState\(\);/.test(p), 'clearProjectWorkspace не очищає стан');
+    assert.ok(/function newProject\(\) \{[\s\S]*?clearProjectWorkspace\(\);/.test(p), 'newProject не очищає стан');
 });
 
 test('очищення: урок і теорія, бібліотеки всіх плат, модулі', () => {
     const p = read('src/core/project-io.js');
     assert.ok(p.includes("window.resetLessonPanel()") || p.includes("typeof window.resetLessonPanel === 'function'"), 'урок не скидається');
-    assert.ok(p.includes("['pico', 'esp32', 'esp8266', 'esp01'].forEach(b => {"), 'бібліотеки всіх плат не очищуються');
+    assert.ok(p.includes("['pico', 'esp32', 'esp8266', 'esp01', 'microbit'].forEach(b => {"), 'бібліотеки всіх плат не очищуються');
     assert.ok(p.includes("localStorage.removeItem('uPy.' + b + '.selectedLibs')"));
     assert.ok(p.includes("window.disableModule(id, { persist: false })"), 'модулі не вимикаються');
 });

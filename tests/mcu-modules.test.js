@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('вмикання одного MCU вимикає інший', () => {
     const ext = read('js/extensions.js');
-    assert.match(ext, /const MCU_MODULES = \['pico', 'esp32', 'esp8266', 'esp01'\];/);
+    assert.match(ext, /const MCU_MODULES = \['pico', 'esp32', 'esp8266', 'esp01', 'microbit'\];/);
     assert.match(ext, /MCU_MODULES\.filter\(other => other !== id && window\.UPY_EXTENSIONS_ENABLED\[other\]\)/);
 });
 

@@ -123,3 +123,18 @@ test('lesson-пакети: кожен ZIP із lessons/ має manifest.json і 
         assert.ok(text.includes('manifest.json') && text.includes('lesson.xml'), z + ': немає manifest.json або lesson.xml');
     }
 });
+
+test('ліцензії: LICENSES/ містить тексти, кожен драйвер з libraries/ є в THIRD_PARTY_LICENSES.md', () => {
+    for (const f of ['MIT.txt', 'Apache-2.0.txt', 'PSF-2.0.txt', 'BSD-3-Clause-Adobe.txt', 'README.md'])
+        assert.ok(exists('LICENSES/' + f), 'немає LICENSES/' + f);
+    assert.match(read('LICENSES/Apache-2.0.txt'), /Apache License[\s\S]*END OF TERMS AND CONDITIONS/);
+    assert.match(read('media/LICENSE-Blockly.txt'), /END OF TERMS AND CONDITIONS/, 'Blockly: потрібен повний текст Apache 2.0');
+    assert.ok(exists('LICENSE-CONTENT.md'), 'немає LICENSE-CONTENT.md');
+    const third = read('THIRD_PARTY_LICENSES.md');
+    const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e =>
+        e.isDirectory() ? (e.name === '__pycache__' ? [] : walk(d + '/' + e.name)) : [d + '/' + e.name]);
+    for (const f of walk('libraries').filter(x => x.endsWith('.py'))) {
+        const rel = f.replace(/^libraries\//, '');
+        assert.ok(third.includes(rel), rel + ': немає в THIRD_PARTY_LICENSES.md');
+    }
+});

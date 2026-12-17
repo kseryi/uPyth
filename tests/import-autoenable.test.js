@@ -60,6 +60,8 @@ test('syncLibrariesToDevice бере лише бібліотеки з import у 
     const pico = read('js/extensions/pico.js');
     const i = pico.indexOf('async function syncLibrariesToDevice');
     const body = pico.slice(i, i + 1500);
-    assert.ok(body.includes('librariesFromImports(code)') && body.includes('withDependencies(moduleLibsUsedInCode(code).concat(imported))') && !body.includes('getSelectedLibraryIds'),
+    const j = pico.indexOf('function libraryIdsForCode');
+    const sel = pico.slice(j, j + 600);
+    assert.ok(sel.includes('librariesFromImports(code)') && sel.includes('withDependencies(moduleLibsUsedInCode(code).concat(imported))') && body.includes('libraryIdsForCode(code)') && !body.includes('getSelectedLibraryIds'),
         'на плату — лише імпортовані бібліотеки, без вибраних плиток');
 });

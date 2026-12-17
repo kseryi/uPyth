@@ -7,9 +7,7 @@ const vm = require('vm');
 const { loadPackageLibs } = require('../tools/build-lesson-zip.js');
 
 const root = path.join(__dirname, '..');
-const sb = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'lessons/catalog.js'), 'utf8'), sb);
-const CAT = sb.window.LESSON_CATALOG;
+const CAT = require('./helpers/load-catalog.js').loadCatalog();
 
 test('каталог: усі уроки — пакети .zip, що існують у своїй папці категорії', () => {
     for (const l of CAT.lessons) {
