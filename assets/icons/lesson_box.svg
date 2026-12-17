@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Коробочка для власних уроків: відкрита картонна коробка зі світло-коричневого картону та білою карткою -->
+  <g stroke="#7A5A2E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- задні стулки -->
+    <polygon points="10,28 32,18 27,6 5,15" fill="#E9CFA0"/>
+    <polygon points="32,18 54,28 59,15 37,6" fill="#DDBB82"/>
+    <!-- внутрішня частина -->
+    <polygon points="10,28 32,18 54,28 32,38" fill="#9A7544"/>
+    <!-- картка з написом, що виглядає з коробки -->
+    <g transform="rotate(-7 32 22)">
+      <rect x="19" y="12" width="26" height="15" rx="2.5" fill="#FFFFFF"/>
+      <line x1="23.5" y1="17.5" x2="39.5" y2="17.5" stroke="#A9814C" stroke-width="2"/>
+      <line x1="23.5" y1="22.5" x2="34" y2="22.5" stroke="#A9814C" stroke-width="2"/>
+    </g>
+    <!-- передні грані -->
+    <polygon points="10,28 32,38 32,58 10,48" fill="#D2A86E"/>
+    <polygon points="32,38 54,28 54,48 32,58" fill="#C09458"/>
+  </g>
+  <!-- смужка скотчу -->
+  <polygon points="28,36.3 32,38 32,58 28,56.2" fill="#EBD3A6" opacity="0.85"/>
+</svg>

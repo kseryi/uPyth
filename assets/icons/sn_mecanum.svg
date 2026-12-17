@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96" width="160" height="96">
+  <title>Платформа з чотирма всеспрямованими колесами (вид зверху)</title>
+  <g transform="translate(8 6)"><rect width="26" height="34" rx="6" fill="#111827" stroke="#9ca3af" stroke-width="3"/>
+    <g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><path d="M7 11l12-4M7 19l12-4M7 27l12-4"/></g></g>
+  <g transform="translate(126 6)"><rect width="26" height="34" rx="6" fill="#111827" stroke="#9ca3af" stroke-width="3"/>
+    <g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><path d="M7 7l12 4M7 15l12 4M7 23l12 4"/></g></g>
+  <g transform="translate(8 56)"><rect width="26" height="34" rx="6" fill="#111827" stroke="#9ca3af" stroke-width="3"/>
+    <g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><path d="M7 7l12 4M7 15l12 4M7 23l12 4"/></g></g>
+  <g transform="translate(126 56)"><rect width="26" height="34" rx="6" fill="#111827" stroke="#9ca3af" stroke-width="3"/>
+    <g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><path d="M7 11l12-4M7 19l12-4M7 27l12-4"/></g></g>
+  <rect x="38" y="12" width="84" height="72" rx="12" fill="#1f2937" stroke="#a855f7" stroke-width="4"/>
+  <rect x="50" y="22" width="60" height="30" rx="5" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+  <rect x="56" y="28" width="16" height="16" rx="2" fill="#0b1220"/>
+  <rect x="80" y="28" width="24" height="5" rx="1.5" fill="#fbbf24"/><rect x="80" y="38" width="24" height="5" rx="1.5" fill="#fbbf24"/>
+  <rect x="54" y="62" width="52" height="14" rx="4" fill="#374151" stroke="#9ca3af" stroke-width="2"/>
+  <path d="M66 66v6M80 66v6M94 66v6" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+</svg>
