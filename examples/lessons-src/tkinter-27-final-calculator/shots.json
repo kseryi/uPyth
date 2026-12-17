@@ -1,0 +1,57 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "click": "("
+   },
+   {
+    "click": "2"
+   },
+   {
+    "click": "+"
+   },
+   {
+    "click": "3"
+   },
+   {
+    "click": ")"
+   },
+   {
+    "click": "*"
+   },
+   {
+    "click": "4"
+   }
+  ]
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "click": "("
+   },
+   {
+    "click": "2"
+   },
+   {
+    "click": "+"
+   },
+   {
+    "click": "3"
+   },
+   {
+    "click": ")"
+   },
+   {
+    "click": "*"
+   },
+   {
+    "click": "4"
+   },
+   {
+    "click": "="
+   }
+  ]
+ }
+]

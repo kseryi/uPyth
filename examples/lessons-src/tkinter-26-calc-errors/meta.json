@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-26-calc-errors",
+  "titles": {
+    "uk": "26. Калькулятор без «падінь»: ZeroDivisionError і SyntaxError",
+    "en": "26. A calculator that does not crash: ZeroDivisionError and SyntaxError"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Перехоплення помилок ділення на нуль і неправильного виразу в калькуляторі.",
+    "en": "Catching division by zero and malformed expressions in the calculator."
+  }
+}

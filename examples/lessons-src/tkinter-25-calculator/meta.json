@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-25-calculator",
+  "titles": {
+    "uk": "25. Кнопки операцій і «=»: міні-калькулятор",
+    "en": "25. Operation buttons and “=”: a mini calculator"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Список кнопок із координатами, знаки операцій, eval() для обчислення виразу.",
+    "en": "A list of buttons with coordinates, operation signs, eval() to compute an expression."
+  }
+}

@@ -1,0 +1,39 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "click": "7"
+   },
+   {
+    "click": "+"
+   },
+   {
+    "click": "3"
+   }
+  ]
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "click": "7"
+   },
+   {
+    "click": "+"
+   },
+   {
+    "click": "3"
+   },
+   {
+    "click": "*"
+   },
+   {
+    "click": "2"
+   },
+   {
+    "click": "="
+   }
+  ]
+ }
+]

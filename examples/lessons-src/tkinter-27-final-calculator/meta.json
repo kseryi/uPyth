@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-27-final-calculator",
+  "titles": {
+    "uk": "27. Фінальний калькулятор",
+    "en": "27. The final calculator"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Підсумок: крапка, дужки, ←, state=\"readonly\", єдина темна кольорова гама.",
+    "en": "The wrap-up: a dot, brackets, ←, state=\"readonly\", one dark colour scheme."
+  }
+}
