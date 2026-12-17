@@ -44,7 +44,8 @@ function createSandbox(opts) {
     if (o.registerAs) {
         sb.registerExtension = (id, fn) => {
             if (id !== o.registerAs) return;
-            fn({ PY: sb.PY, valueToCode: sb.valueToCode, toIdentifier: sb.toIdentifier, escapeXml: sb.escapeXml, t: sb.t });
+            sb.__registered = sb.__registered || {};
+            sb.__registered[id] = fn({ PY: sb.PY, valueToCode: sb.valueToCode, toIdentifier: sb.toIdentifier, escapeXml: sb.escapeXml, t: sb.t });
         };
     }
     o.extensions.forEach(f => vm.runInContext(read(f), sb, { filename: path.basename(f) }));

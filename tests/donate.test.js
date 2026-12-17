@@ -17,9 +17,13 @@ test('кнопка Підтримати тимчасово закоментов�
     assert.ok(!/id="donateBtn"/.test(beforeComment), 'donateBtn не має бути поза коментарем');
 });
 
-test('кнопки праворуч як раніше: Lessons з margin-left auto (Donate прихована)', () => {
+test('права група кнопок: «Мої проєкти» з margin-left auto, «Уроки» стоїть одразу за нею (Donate прихована)', () => {
     const css = read('style.css');
-    assert.match(css, /#lessonsBtn \{ margin-left: auto; \}/);
+    assert.match(css, /#myProjectsBtn \{ margin-left: auto; \}/);
+    assert.ok(!/^#lessonsBtn \{ margin-left: auto; \}/m.test(css), 'другу «пружину» не повертати: кнопки розійдуться');
+    const html = read('index.htm');
+    assert.ok(html.indexOf('id="myProjectsBtn"') < html.indexOf('id="lessonsBtn"'));
+    assert.ok(html.indexOf('id="lessonsBtn"') - html.indexOf('id="myProjectsBtn"') < 400, 'кнопки мають стояти поруч у розмітці');
 });
 
 test('сторінка donate.html містить реквізити і завантажує переклади', () => {

@@ -20,8 +20,8 @@ test('завантаження: плата з XML вмикається до ро
     assert.ok(src.includes('window.UPY_SUPPRESS_REPARSE = true;'));
     assert.ok(read('js/extensions.js').includes('!window.UPY_SUPPRESS_REPARSE'));
     // вмикання плати стоїть раніше за розбір модулів у обох місцях завантаження
-    assert.ok(src.indexOf('await applyBoardFromXml(reader.result);') < src.indexOf('await window.ensureModulesForXmlText(reader.result);'));
     assert.ok(src.indexOf('await applyBoardFromXml(xmlText);') < src.indexOf('await window.ensureModulesForXmlText(xmlText);'));
+    assert.ok(src.lastIndexOf('await applyBoardFromXml(xmlText);') > src.indexOf('async function loadProjectXmlText('), 'проєкт і урок завантажуються з однаковим порядком');
 });
 
 test('ZIP-урок: плата записується в маніфест і повертається при читанні', () => {
