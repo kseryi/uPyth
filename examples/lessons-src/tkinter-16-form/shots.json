@@ -1,0 +1,39 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "Anna"
+    ]
+   },
+   {
+    "type": [
+     1,
+     "Kyiv"
+    ]
+   }
+  ]
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "Anna"
+    ]
+   },
+   {
+    "type": [
+     1,
+     "Kyiv"
+    ]
+   },
+   {
+    "click": "Send"
+   }
+  ]
+ }
+]

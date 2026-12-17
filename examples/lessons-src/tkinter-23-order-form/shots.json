@@ -1,0 +1,26 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": []
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "Anna"
+    ]
+   },
+   {
+    "radio": "Large"
+   },
+   {
+    "check": "Extra cheese"
+   },
+   {
+    "click": "Order"
+   }
+  ]
+ }
+]

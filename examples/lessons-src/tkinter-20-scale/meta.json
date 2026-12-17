@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-20-scale",
+  "titles": {
+    "uk": "20. Повзунок Scale: RGB-міксер",
+    "en": "20. The Scale slider: an RGB mixer"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Три повзунки змінюють колір фону вікна в реальному часі; шістнадцятковий код кольору.",
+    "en": "Three sliders change the window colour in real time; the hexadecimal colour code."
+  }
+}

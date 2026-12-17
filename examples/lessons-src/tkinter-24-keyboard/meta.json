@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-24-keyboard",
+  "titles": {
+    "uk": "24. Віртуальна клавіатура",
+    "en": "24. A virtual keyboard"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Цифрові кнопки дописують символи в поле Entry: insert, lambda у циклі.",
+    "en": "Digit buttons append characters to an Entry: insert, lambda in a loop."
+  }
+}

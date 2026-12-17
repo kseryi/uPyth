@@ -1,0 +1,27 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "Anna"
+    ]
+   }
+  ]
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "Anna"
+    ]
+   },
+   {
+    "click": "Greet"
+   }
+  ]
+ }
+]

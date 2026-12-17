@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-23-order-form",
+  "titles": {
+    "uk": "23. Міні-проєкт: замовлення піци",
+    "en": "23. Mini project: a pizza order"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Підсумок серії: форма, у якій є поле для імені, перемикачі для розміру та прапорець для додаткового сиру.",
+    "en": "The series finale: a form with an input field for the name, radiobuttons for the size and a checkbox for extra cheese."
+  }
+}

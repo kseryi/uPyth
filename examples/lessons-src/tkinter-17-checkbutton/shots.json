@@ -1,0 +1,17 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": []
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "check": "I agree"
+   },
+   {
+    "click": "Check"
+   }
+  ]
+ }
+]

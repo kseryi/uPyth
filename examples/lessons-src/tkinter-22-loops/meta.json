@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-22-loops",
+  "titles": {
+    "uk": "22. Цикли в обробнику",
+    "en": "22. Loops in a handler"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "У обробнику працюють і цикли.",
+    "en": "Loops work inside handlers too."
+  }
+}

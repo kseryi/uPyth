@@ -1,0 +1,20 @@
+import tkinter as tk
+from tkinter import messagebox
+root = tk.Tk()
+root.title("Form")
+root.geometry("300x300")
+label1 = tk.Label(root, text="Name:")
+label1.pack(pady=5)
+entry1 = tk.Entry(root)
+entry1.pack(pady=5)
+label2 = tk.Label(root, text="City:")
+label2.pack(pady=5)
+entry2 = tk.Entry(root)
+entry2.pack(pady=5)
+def send_form():
+    name = entry1.get()
+    city = entry2.get()
+    messagebox.showinfo("Form", "{} lives in {}".format(name, city))
+btn = tk.Button(root, text="Send", command=send_form)
+btn.pack(pady=15)
+root.mainloop()

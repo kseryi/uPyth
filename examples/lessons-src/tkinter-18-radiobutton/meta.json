@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-18-radiobutton",
+  "titles": {
+    "uk": "18. Перемикачі Radiobutton",
+    "en": "18. Radiobuttons"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Radiobutton — це група кнопок, з яких можна вибрати лише одну, як у радіоприймачі.",
+    "en": "A Radiobutton group lets you choose only one option, like on an old radio."
+  }
+}

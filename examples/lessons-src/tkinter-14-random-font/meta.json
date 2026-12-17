@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-14-random-font",
+  "titles": {
+    "uk": "14. Випадкове число і розмір шрифту",
+    "en": "14. A random number and font size"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Модуль random для кубика; зміна розміру шрифту кнопками.",
+    "en": "The random module for a die; changing font size with buttons."
+  }
+}

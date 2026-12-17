@@ -1,0 +1,16 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "click": "7"
+   },
+   {
+    "click": "2"
+   },
+   {
+    "click": "5"
+   }
+  ]
+ }
+]

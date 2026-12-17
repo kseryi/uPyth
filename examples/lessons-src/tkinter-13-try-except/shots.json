@@ -1,0 +1,46 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": []
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "12"
+    ]
+   },
+   {
+    "type": [
+     1,
+     "30"
+    ]
+   },
+   {
+    "click": "Add"
+   }
+  ]
+ },
+ {
+  "file": "shot3.png",
+  "actions": [
+   {
+    "type": [
+     0,
+     "abc"
+    ]
+   },
+   {
+    "type": [
+     1,
+     "5"
+    ]
+   },
+   {
+    "click": "Add"
+   }
+  ]
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-21-grid",
+  "titles": {
+    "uk": "21. Сітка grid: телефонна клавіатура",
+    "en": "21. The grid manager: a phone keypad"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Менеджер grid: рядки й стовпці, вкладені цикли для 3×3 кнопок.",
+    "en": "The grid manager: rows and columns, nested loops for 3×3 buttons."
+  }
+}

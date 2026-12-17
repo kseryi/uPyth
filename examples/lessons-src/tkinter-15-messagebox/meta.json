@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-15-messagebox",
+  "titles": {
+    "uk": "15. Вікна повідомлень messagebox",
+    "en": "15. Message boxes"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Виводити результат у консоль незручно: звичайний користувач її не бачить.",
+    "en": "Printing results to the console is inconvenient: an ordinary user never sees it."
+  }
+}

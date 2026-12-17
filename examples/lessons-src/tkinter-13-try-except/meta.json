@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-13-try-except",
+  "titles": {
+    "uk": "13. Захист від помилок: try/except",
+    "en": "13. Error protection: try/except"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Користувач може ввести що завгодно, навіть літери.",
+    "en": "A user may type anything, even letters."
+  }
+}

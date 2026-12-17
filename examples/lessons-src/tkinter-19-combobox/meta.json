@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-19-combobox",
+  "titles": {
+    "uk": "19. Випадаючий список Combobox і словник",
+    "en": "19. The Combobox drop-down list and a dictionary"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "ttk.Combobox, словник «місто → опис», метод get() словника.",
+    "en": "ttk.Combobox, a “city → description” dictionary, the dictionary get() method."
+  }
+}

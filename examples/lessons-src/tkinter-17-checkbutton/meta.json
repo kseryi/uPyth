@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-17-checkbutton",
+  "titles": {
+    "uk": "17. Прапорець Checkbutton",
+    "en": "17. The Checkbutton"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Checkbutton — це квадратик, який можна ввімкнути чи вимкнути («Я погоджуюсь»).",
+    "en": "A Checkbutton is a small box you can tick or untick (\"I agree\")."
+  }
+}

@@ -1,0 +1,29 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": []
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "scale": [
+     0,
+     0.9
+    ]
+   },
+   {
+    "scale": [
+     1,
+     0.4
+    ]
+   },
+   {
+    "scale": [
+     2,
+     0.15
+    ]
+   }
+  ]
+ }
+]

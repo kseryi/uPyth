@@ -1,0 +1,21 @@
+[
+ {
+  "file": "shot1.png",
+  "actions": [
+   {
+    "click": "__arrow"
+   }
+  ]
+ },
+ {
+  "file": "shot2.png",
+  "actions": [
+   {
+    "combo": "Львів"
+   },
+   {
+    "click": "Дізнатися більше"
+   }
+  ]
+ }
+]

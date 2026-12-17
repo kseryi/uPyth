@@ -1,0 +1,12 @@
+{
+  "id": "tkinter-16-form",
+  "titles": {
+    "uk": "16. Форма з кількох елементів",
+    "en": "16. A form with several widgets"
+  },
+  "category": "tkinter",
+  "description": {
+    "uk": "Тепер зберемо справжню форму: кілька написів і полів та одна кнопка.",
+    "en": "Now let us build a real form: several labels and fields and one button."
+  }
+}
