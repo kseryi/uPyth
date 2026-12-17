@@ -1,0 +1,13 @@
+{
+  "id": "microbit-15-mecanum",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "15. Робот Mecanum V2",
+    "en": "15. Mecanum V2 robot"
+  },
+  "description": {
+    "uk": "Бібліотека Mecanum: їзда, рух убік і розворот.",
+    "en": "Mecanum library: drive, strafe and turn."
+  }
+}

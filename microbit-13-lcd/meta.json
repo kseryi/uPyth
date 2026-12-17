@@ -1,0 +1,13 @@
+{
+  "id": "microbit-13-lcd",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "13. Екран LCD 1602",
+    "en": "13. LCD 1602 display"
+  },
+  "description": {
+    "uk": "Бібліотека LCD: текст і лічильник на екрані 16×2.",
+    "en": "LCD library: text and a counter on a 16×2 display."
+  }
+}

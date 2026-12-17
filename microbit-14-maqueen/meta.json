@@ -1,0 +1,13 @@
+{
+  "id": "microbit-14-maqueen",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "14. Робот Maqueen",
+    "en": "14. Maqueen robot"
+  },
+  "description": {
+    "uk": "Бібліотека Maqueen: їзда до перешкоди.",
+    "en": "Maqueen library: drive until an obstacle."
+  }
+}

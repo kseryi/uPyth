@@ -1,0 +1,12 @@
+{
+  "id": "pico-blink",
+  "category": "pico",
+  "titles": {
+    "uk": "Світлодіод на Raspberry Pi Pico",
+    "en": "LED on Raspberry Pi Pico"
+  },
+  "description": {
+    "uk": "Мигання вбудованого світлодіода.",
+    "en": "Blinking the onboard LED."
+  }
+}
