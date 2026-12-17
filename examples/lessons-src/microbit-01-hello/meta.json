@@ -1,0 +1,13 @@
+{
+  "id": "microbit-01-hello",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "1. Привіт, micro:bit",
+    "en": "1. Hello, micro:bit"
+  },
+  "description": {
+    "uk": "Перша програма: біжучий рядок і серце, що б’ється.",
+    "en": "The first program: a scrolling message and a beating heart."
+  }
+}

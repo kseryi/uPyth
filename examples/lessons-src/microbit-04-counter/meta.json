@@ -1,0 +1,13 @@
+{
+  "id": "microbit-04-counter",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "4. Лічильник натискань",
+    "en": "4. A press counter"
+  },
+  "description": {
+    "uk": "Змінна зберігає число: A додає, B скидає.",
+    "en": "A variable stores a number: A adds, B resets."
+  }
+}

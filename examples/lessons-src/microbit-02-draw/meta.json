@@ -1,0 +1,13 @@
+{
+  "id": "microbit-02-draw",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "2. Малюємо на екрані 5×5",
+    "en": "2. Drawing on the 5×5 display"
+  },
+  "description": {
+    "uk": "Власні малюнки: сітка світлодіодів і двокадрова анімація.",
+    "en": "Your own pictures: the LED grid and a two-frame animation."
+  }
+}

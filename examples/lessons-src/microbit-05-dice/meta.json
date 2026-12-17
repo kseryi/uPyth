@@ -1,0 +1,13 @@
+{
+  "id": "microbit-05-dice",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "5. Електронний кубик",
+    "en": "5. An electronic die"
+  },
+  "description": {
+    "uk": "Струсіть плату — випаде число від 1 до 6.",
+    "en": "Shake the board — a number from 1 to 6 appears."
+  }
+}

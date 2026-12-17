@@ -1,0 +1,13 @@
+{
+  "id": "microbit-03-buttons",
+  "category": "microbit",
+  "board": "microbit",
+  "titles": {
+    "uk": "3. Кнопки A і B",
+    "en": "3. Buttons A and B"
+  },
+  "description": {
+    "uk": "Програма реагує на натискання: умови if / elif / else.",
+    "en": "The program reacts to presses: if / elif / else conditions."
+  }
+}
